@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OUTLET 商品折扣查詢</title>
+<style>
+:root { color-scheme: light; --bg:#fdf8ef; --fg:#3a2a18; --muted:#7a6a50; --border:#e8ddc8; --sub:#f7f0e2; --input:#ffffff; --brown:#4a3728; --beige:#faf5ec; --chipalpha:.24; }
+* { box-sizing: border-box; }
+html, body { margin:0; background:var(--bg); color:var(--fg); }
+body { font-family: Calibri, "Microsoft JhengHei", "微軟正黑體", sans-serif; font-size:16px; line-height:1.5; text-align:left; }
+.banner { background:var(--brown); color:var(--beige); }
+.banner .in { max-width:1280px; margin:0 auto; padding:18px 20px 16px; display:flex; align-items:flex-start; justify-content:space-between; gap:16px; }
+.banner .left { min-width:0; }
+.updated { color:var(--beige); font-size:14px; white-space:nowrap; margin:2px 0 0; }
+h1 { font-size:26px; margin:0; font-weight:700; color:var(--beige); border-left:6px solid #d9b26f; padding-left:14px; }
+.summary { color:#d9c8a9; margin:6px 0 0 20px; font-size:14px; }
+.wrap { max-width:1280px; margin:0 auto; padding:18px 20px 60px; }
+h2 { font-size:18px; margin:0 0 8px; font-weight:700; color:var(--brown); }
+h3 { font-size:16px; margin:18px 0 6px; font-weight:700; color:var(--brown); }
+.cap { color:var(--muted); font-size:14px; margin:0 0 8px; }
+.tabs { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 16px; }
+button, select, input { font-family:inherit; font-size:16px; color:var(--fg); }
+.tab { padding:7px 20px; border:1px solid var(--border); background:var(--sub); color:var(--muted); border-radius:999px; cursor:pointer; }
+.tab:hover { border-color:var(--brown); }
+.tab.on { background:var(--brown); color:var(--beige); border-color:var(--brown); }
+.row { display:flex; flex-wrap:wrap; gap:14px; align-items:flex-end; margin:0 0 12px; }
+.fld { display:flex; flex-direction:column; gap:4px; min-width:220px; }
+.fld label { color:var(--muted); font-size:14px; }
+select, input[type=text] { padding:9px 12px; border:1px solid var(--border); background:var(--input); border-radius:10px; min-width:220px; }
+select:focus, input[type=text]:focus { outline:2px solid #d9b26f; outline-offset:0; }
+input[type=text] { min-width:320px; }
+.btns { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0 12px; }
+.btn { padding:6px 14px; border:1px solid var(--border); background:var(--sub); border-radius:999px; cursor:pointer; text-align:left; font-size:15px; }
+.btn:hover { border-color:var(--brown); }
+.note { padding:12px 14px; border:1px solid var(--border); border-left:4px solid #c9a96b; background:#fbf5e8; border-radius:10px; margin:10px 0; }
+.note.warn { border-left-color:#d9962b; }
+.card { background:#fff; border:1px solid var(--border); border-radius:14px; padding:18px 20px; margin:0 0 16px; }
+.metrics { display:flex; flex-wrap:wrap; gap:14px; margin:10px 0; }
+.metric { border:1px solid var(--border); border-radius:10px; padding:10px 16px; min-width:150px; background:var(--bg); }
+.metric .l { color:var(--muted); font-size:14px; }
+.metric .v { font-size:24px; font-weight:700; color:var(--brown); }
+.metric .d { color:var(--muted); font-size:13px; }
+dl.props { display:grid; grid-template-columns:max-content 1fr; gap:6px 18px; margin:10px 0; }
+dl.props dt { color:var(--muted); } dl.props dd { margin:0; }
+.tw { overflow-x:auto; margin:6px 0 4px; }
+table { border-collapse:collapse; min-width:420px; }
+th, td { text-align:left; padding:8px 14px; border-bottom:1px solid #f0e7d4; white-space:nowrap; vertical-align:middle; }
+th { background:var(--sub); color:var(--muted); font-weight:700; border-bottom-color:var(--border); }
+tbody tr:hover td { background:#fdf8ef; }
+tr.clk { cursor:pointer; } tr.clk td { background:#fdf8ef; }
+tr.tot td, tbody tr.tot:hover td { background:#fbe3c4; }
+th.srt { cursor:pointer; user-select:none; }
+th.srt:hover { color:var(--brown); }
+th.srt .sb { display:inline-flex; align-items:center; gap:6px; }
+th.srt .si { font-size:13px; color:#b3a283; }
+th.srt.on, th.srt.on .si { color:var(--brown); }
+.tg { display:inline-flex; align-items:center; gap:8px; background:none; border:0; padding:0; cursor:pointer; text-align:left; }
+.car { display:inline-block; width:14px; color:var(--muted); font-size:12px; }
+.chip { position:relative; display:inline-block; padding:2px 10px 2px 12px; border-radius:6px; border-left:4px solid var(--c); isolation:isolate; }
+.chip::before { content:""; position:absolute; inset:0; background:var(--c); opacity:var(--chipalpha); border-radius:0 6px 6px 0; z-index:-1; }
+.subrow { padding-left:36px; color:var(--muted); }
+.dot { display:inline-block; width:10px; height:10px; border-radius:5px; background:var(--c); margin-right:6px; }
+.grid2 { display:flex; flex-wrap:wrap; gap:16px; align-items:flex-start; margin:0 0 16px; }
+.grid2 > .card { margin:0; flex:1 1 320px; } .grid2 > .card.wide { flex:2 1 520px; }
+details.card > summary { font-size:18px; font-weight:700; color:var(--brown); cursor:pointer; }
+ul { margin:6px 0; padding-left:22px; }
+li { margin:3px 0; }
+@media (max-width: 600px) { input[type=text], select { min-width:0; width:100%; } .fld { width:100%; } }
+</style>
+</head>
+<body>
+<div class="banner"><div class="in" id="hd"></div></div>
+<div class="wrap" id="app"></div>
+<script>
+"use strict";
+const D = {"date":"2026/12/04","updated":"2026/12/04 18:29","first":"2026/12/01","inv":"2026/12/04","web":"","stores":[["AS51","台中麗寶OUTLET店"],["AS63","桃園華泰OUTLET店"],["AT08","台南三井OUTLET店"],["AS88","士林一店"]],"promos":[["P0000685","OUTLET_獨賣款 配件_0",0,0,[0,1,2,3],"適用門市為推定（名稱為 OUTLET，未在 POS 畫面確認門市）",0],["P0000680","桃園華泰_瑕疵49折_11",11,0,[1],"",0],["P0000678","OUTLET_非衣類_30",30,0,[0,1,3,2],"AT08 為推定（比照 P0000791 已確認的門市，名稱未列 AT08）",0],["P0000791","OUTLET_純衣類_30",30,0,[0,1,3,2],"",0],["P0000679","士林一店_泳裝.鞋折扣 其他3折 79折_31",31,0,[3],"",0],["P0000688","台中麗寶_79折_100",100,0,[0],"現行沒有 79 折，不當成生效折扣（孟竺 2026/12/03 確認）；商品同時在其他行促，生效的是 65 折等",1],["P0000288","OUTLET_單一價(199/299)",null,1,[0,1,2],"行促順序未設定；與區間折扣同時適用時，哪個生效請以 POS 結帳為準。",0]],"missing":[],"vals":[30,49,65,79,199,299],"pats":["aa","aada","ab","bb","bbca","bbcafd","bbcb","bbcbeb","bbccec","bbdb","bbdbfd","bbdc","bbdcfd","ca","caea","caeb","cb","cbeb","cbfd","cc","da","db","dbfd","dc","dcfd","eage","eagf"],"prices":[190,199,290,299,390,399,490,499,590,599,690,699,790,799,890,980,990,1080,1180,1190,1280,1290,1380,1399,1480,1490,1580,1590,1680,1780,1790,1880,1890,1980,2080,2480,2580,2880,2980,3680],"brands":["AS","CA","IP","OL","PLUS"],"cats":["上衣","內搭小可愛","內睡衣褲","塑身","外套","套裝","泳裝","泳裝外搭","洋裝","裙子","褲子","褲裙","贈品","連身褲","配件","針織","鞋子","飾品"],"stock":[
+"yj9h,春夏上衣,aas,n.4,1.-1..;4rxm,MEF5088,__o,l.c,...;33u,MEF5088F,__o,l.e,...;1ucu,ARS19189,__o,l.e,...;aahvo,TYHBI19001,__x,3.l,...;k,TYHBI19001,__o,g.x,...;255a,SRSOP19012,ago,d.10,.1..7;25xc,ARS9224N3,__o,l.c,...;x35x84,SRSBI11221,agx,d.p,1...6;3,SRSPA11221,ago,3.c,4...;1hl8yv,EB10589N2,aao,m.4,...1;10h8l,ICH2128Q,dko,3.a,...9;4xma9,SRSOP110301,ago,3.11,...;1,SRSOP110301-T,ago,d.11,...22;f,SRSPA110308,ago,4.c,...4;3uk,FDL201204-S,aco,3.j,...1;66h,EB13229,ako,3.e,...-1;10ghz,PY7380Q,dio,l.c,.1..;4xu0s,AF12461,aao,3.8,...10;10lvn,EB12321Q,dpx,3.6,...16;4xq6a,EB13672,aao,9.i,8.1..;10fpl,ICH2267Q,dao,l.8,..1.;14nwmv,GE90270,aao,n.3,.2..5;2aj,ML9352,aio,l.c,.1..;j,ARS19189,__o,q.3,...",
+"68f,AC101,aro,2.a,.1..;108pg,ICH2303Q,dko,3.c,.1..16;4xman,JLOP21005-KLYA,ago,d.z,1...;1,JLOP21006-KLYA,agx,d.z,.1..;a,JLBI218008-KLTF,ago,4.p,...3;8h4,AF10216,aao,k.6,.1..;f1o2,GE90289QF,eko,9.e,2...;5jadm,GE90396,aao,p.1,.1..;2cb,MEF5088,__o,l.g,...;329,ARS9224N3,__o,k.g,...;1is6,350-2,aqo,f.h,.1..;de9j,BJ1008F,eio,p.1,.3.3.1;2,UF19758F,eio,k.g,.1..;1,MEF5088F,__o,k.h,...;ldah,ZX10242Q,dao,l.c,.1..;1iz,GE90391Q,dkx,3.8,.3..1;e,AF10671Q,dkx,3.c,.1..;4xx34,BJ1013,aio,k.e,.1..;f,秋冬洋裝,ais,n.e,1...;10exu,EB14653Q,dkx,l.g,.1.2.2;14o0h1,UF19794,ano,k.g,.1..;1is8,WW106N1,aqo,3.m,.1..;4,082-3N,aqo,h.o,.1..;5,990-1,aqo,f.k,.1..;4,1770-1,aqx,7.h,.1..2",
+"dbxk,EB15209QF,eao,l.8,...1;lfls,EB15209Q,dao,3.6,...3;2,ICH2532Q,dao,k.8,.1..;5,AF10761Q,dao,l.8,.1..;1j8,ICH2526Q,dko,k.e,.1..;4,GE90467Q,dko,q.3,.1..;4mw,GT8203Q,dpo,9.3,1...3;4xhni,JLPA23007,ago,d.c,.1..;3,SRSPA23001,ago,d.e,.1..1;2,JLPA23005,ago,d.c,1...1;3,JLOP23002,ago,d.z,-1...;1,JLOP23002-T,ago,d.z,...1;8,SRSPA23009,ago,d.e,...2;7,SRSBI23001,agx,d.p,...1;4,SRSBI23003,agx,d.u,...35;1,JLBI23012,ago,d.u,...4;5,SRSOP23006-KLMK,ago,d.z,.1..;1,SRSBI23015,agx,d.u,...29;1,JLPA23013-KLYA,ago,d.e,.1..2;1,JLOP23006-KLYA,ago,d.z,...1;1,JLBI23013-KLYA,ago,d.p,.1..;3,JLOP23007-KL03,agx,d.z,1.3..;1,JLOP23007-KL03-T,agx,d.z,1.1..;4,JLBI23017-KLO,agx,d.r,.1..;1,JLPA23017-KLO,ago,d.e,1.1..",
+"2,SRSOP23008-KLO,ago,d.z,1.1..;1,JLOP23009-KLO,ago,d.z,.3..;1,SRSBI23018,ago,j.s,1...;8gq,MS7065,aao,k.8,.1..;16,AF10950,aao,k.a,.1..;h,AF10943,aao,k.6,.2..;po,EB15093,ajo,l.k,.2..;s9,GE90461,ako,p.1,1...;a,GT8250,ako,k.e,.1..;ss,AP-035-1,aio,9.c,...16;4kr,AP-030-1,ado,9.a,4.1..;3,AP-030,ado,l.3,13..1.18;4,AP-030-3,ado,l.8,4...9;1h8p,389-51,aqo,f.h,2...;ddhs,GE90554QF,eko,m.5,.4..;le2r,ICH2524Q,dao,k.a,.1..;7,GE90550Q,dao,l.8,.2..2;3,EB15736Q,dao,l.1,...5;1ix,DH0802Q,dko,k.h,.1..;4xnt9,XY660173,apo,3.a,...2;7pt,EB16151,ajo,9.a,1...;rr,AF11270T,akd,2.l,3..5.;1mn1,A3612-1,aqo,h.k,.1..;5,7781-1,aqx,7.k,18.8.16.7;3,870-22,aqx,3.v,.-1..13",
+"b93b,MS67195A,bio,q.3,..1.;32x,ICH2812A,bno,k.k,1.1..;s0,PY1809A,bpx,l.c,.1..;1zr6,EB16151F,ejo,l.c,7..6.3;rt,ICH2800QF,eko,p.1,.1..;3uu,BJ1021F,enx,9.c,.1.1.;la7d,EB15909Q,dao,p.1,..2.;rr,GT8353Q,djo,p.1,...1;ru,ICH2800Q,dkx,k.8,.1..;rp,GE90582Q,dio,p.1,1...;4,GT8290Q,dio,k.e,.1..;4xlik,精選洋裝.套裝,__o,k.e,...;1jk,精選毛衣,__o,k.c,...;2bk,AP-025-S,acx,q.9,.9..;4mg,精選上衣,__o,k.8,...;1,精選上衣,__o,k.8,...;3,精選上衣,__o,k.h,...;1,精選上衣,__o,k.h,...;5,GT8277,aax,9.a,.1..;c,BJ1027,aao,3.8,...6;r9,XY66061,ajx,k.c,.1..;a,ZX10584,ajo,k.c,.1..;rf,精選下身,__o,k.c,...;1,精選下身,__o,k.c,...;2,精選下身,__o,k.k,...",
+"e,ZX10583,ako,k.8,.2..;2,GE90612,ako,k.c,.2..;ra,精選洋裝.套裝,__o,k.e,...;2,精選洋裝.套裝,__o,k.v,...;2,MS67198,aio,k.g,.2..;5,EB16598T,aid,2.w,.1..;2,MS7133,aio,k.e,.1..;1j9,精選薄外套,__o,k.g,...;2,精選外套,__o,k.q,...;1,精選薄外套,__o,k.y,...;3,精選外套,__o,k.11,...;c,ML23491,aeo,l.m,.5..;2at,精選毛衣,__o,k.c,...;1i0k,HP2016-3,aqx,3.s,.3..9;4,H900-11,aqx,3.v,.1..10;2,H900-13,aqo,f.t,.1..;2,H7355-1,aqo,f.v,2...;2,5666,aqx,3.q,.2..13;5,FF123,aqo,3.m,...4;5,2928,aqo,h.o,2...11;bame,RF8482A,beo,k.h,.1..;2bt,XY660211A,bpo,n.7,1.4..;1s0y,XY660173F,epo,9.c,.1..;6y4,EB15909QF,eao,k.e,4.3..;1,UF19826F,eao,p.1,.2..",
+"j,GE90637F,eao,l.8,..2.;r5,EB15924QF,ejo,p.1,1.2..;c,ZX10563F,ejo,l.c,3.2.2.;1,EB16116F,ejo,l.c,4.2..;1,XY66087F,ejo,n.5,.2..;rg,EB16161QF,eko,q.3,.1..;4,UF19720QF,eko,k.c,.1..;3,GT8385QF,eko,p.1,1...;5,GE90625QF,eko,l.c,.1..;4,ZX10583F,eko,p.1,1...;rc,ICH2810F,eio,p.1,.5..;1jh,ICH2448F,eeo,l.k,.5..;4,ICH28281QF,eeo,k.m,.3..;2ba,GT8410QF,epo,k.8,.10..;d,XY660194QF,epo,p.1,.1..;3,PY2209QF,epo,p.1,.1..;6,XY660226F,epo,k.e,.14..;b,GT8562F,epo,l.c,.1..;l9es,EB16296Q,dao,3.8,...5;c,BJ1033Q,dao,3.c,...7;b,EB16803Q,dax,p.1,.1..;1,ICH2858Q,dao,k.8,.1..;qw,ZX10459Q,djx,3.e,.2..;9,XY660227Q,djo,k.8,.3.3.;rj,DH0801Q,dko,p.1,1..2.",
+"2,ICH2761Q,dkx,3.e,.1..;c,RF0814Q,dko,p.1,6.1.2.;rv,XY62037Q,dio,k.e,.1..;3vm,BF5231Q,dpo,p.1,.2..;14nls5,AP-040-S,aco,3.g,1...;4mz,EB16928,aao,9.4,...2;1,AF11520,aao,l.8,.1..;1jg,MS67279,ako,l.a,.1..2;4,EB11830N,ako,9.a,..1.;rk,MS67258,aio,9.a,.1..1;1lv9,6619-62A,aqo,h.h,.1..;3,ST-74,aqx,7.h,.5..;1,755-1,aqo,7.i,3.2.3.1;2,911-1,aqo,h.h,.1..;2,333-1,aqo,f.i,.2..;b6rz,ZX10674A,bao,k.e,.1..;d,EB16987A,bao,9.8,...1;2,EB17069A,bao,p.1,.1..;1jd,EB16335A,bko,k.c,.1..;rh,GT8632A,bio,a.g,.1.3.2;2,ZX10451A,bio,a.h,..3.3;3,XY62114A,bio,9.e,..11.;2b3,GE90642A,bfo,l.o,.1.3.;20jc,ML23391QF,eao,9.e,...2;n,MS67295F,eao,l.c,.2..1",
+"8,ICH2859F,eao,l.a,...4;2ac,MS67250F,eio,m.g,-1...3;1,MS67251F,eio,9.h,...9;5,ICH2885QF,eio,l.h,...1;6,PY12502FN,eio,l.h,...2;2b0,ZX10671F,efo,9.e,..4.;1jh,XY660329QF,epo,p.1,.1..;l9ft,ICH2890Q,dax,c.4,...11;rn,ICH2884Q,djo,l.g,1...;rp,EB16767Q,dko,l.g,2...;6,EB17012Q,dko,l.c,...1;4mm,XY660329Q,dpo,l.8,8..5.2;4xdsq,AM240001,abo,3.4,1...1;3v1,SRSPA24008,ago,d.c,...1;4,JLBI24003,ago,d.p,.1..;1,JLBI24015,ago,d.q,...2;7,JLPA24010,ago,d.c,...;4,SRSPA24002,ago,d.g,.2..1;1,JLBI24020,ago,d.m,.1..;2,JLPA24001,ago,d.g,.1..;9,SRSOP24001,ago,5.12,1...;2,JLBI24022,ago,d.s,.1..;2,SRSOP24005,ago,d.z,.2..;1,JLPA24015,ago,d.c,...5;2,SRSPA24017,ago,d.e,...1",
+"4,SRSOP24003-KLTF-T,ago,d.z,.1..;1,SRSOP24006,agx,d.11,.1..6;2,SRSPA24019,ago,d.c,...1;8g9,PY17048,aao,l.4,..-1.1;4,ZX10684,aao,l.8,..1.14;b,EB17049,aao,l.6,..1.;8,EB17166,aao,3.4,...13;1,EB17167,aao,3.4,.1..4;s,PY1608T,aad,2.8,.1..;1b,EB17065T,aad,2.c,..3.;1,EB17108T,aad,2.e,.1..;7,EB17627T,aad,2.a,.1..;8,EB17690T,aad,2.g,2.1..;3,EB17779,aao,3.6,...3;4,EB17574,aao,9.4,...2;4,EB17661,aao,l.8,.1.1.2;f,AF12142,aao,l.c,.1..;ny,ZX10693,ajo,a.a,1...;4,EB16959,ajo,9.c,...3;1,MS67306,ajo,m.g,..2.;7,AF11711,ajo,k.8,...1;6,EB17796,ajo,k.6,..-1.;1,EB17002,ajo,p.1,...1;3,EB17756,ajo,c.5,..3.;r7,AF11417,ako,p.1,.1..",
+"8,ICH25541T,akd,0.q,4.2.2.;a,SH1051T,akd,0.i,.1.1.;1,SH9019T,akd,0.i,1.5.5.;1,SH6603T,akd,2.i,.8.1.;3,AF11913T,akd,0.i,..1.;sf,EH2164,aio,p.1,.3..;6,MS67553,aio,k.g,...1;2a1,AF11873,afo,p.1,...3;1jw,EB15952,apo,k.4,...3;1i00,AD-333,aqo,h.h,11.22..;5,2Y150,aqo,f.f,2.1..;1,MH560,aqo,f.h,1...;1,933-1,aqx,f.k,.1..;5,7766-1,aqo,h.k,1.1..;3,2550-1,aqo,h.i,4.4..;b7j8,ZX10702A,bjo,l.g,..5.3;b,ICH3064A,bjo,9.e,...1;rl,ICH2962A,bko,m.c,...2;23m4,GE90659F,eao,l.8,.1..;7,ZX10766F,eao,9.6,...4;7,GE90671F,eao,l.6,1...;f,GT8698F,eao,l.c,3...;1ix,AF11547F,eko,l.a,...2;s7,ICH3020QF,eio,l.g,.1..;2at,BF2081QF,efo,l.c,..1.",
+"rq,ZX10767F,eno,l.e,...3;1,ICH2956QF,eno,k.g,.1..;rs,PY2317F,epo,k.8,.1..;l9fk,EB16871Q,dao,l.6,...1;2,GT8592Q,dao,9.a,..1.;16,PY1810Q,dao,k.6,.1..;6,EB16923Q,dao,k.6,.1..;a,ICH2983Q,dao,l.6,..1.;5,EB17363Q,dao,l.6,..1.;1,XY62133Q,dao,l.8,..2.;3,ICH2982Q,dao,l.8,2...;6,EB17536Q,dax,9.1,.2..7;c,XY62166Q,dao,9.1,...2;2,EB17086Q,dao,9.3,2.2.3.8;2,EB17587Q,dao,k.6,...5;p9,XY62092Q,djo,9.c,..4.4;2,ZX1121Q,djo,a.e,..2.;d,EB17590Q,djo,k.4,..1.;s4,EB17037Q,dkx,3.a,...3;3,ICH299511Q,dko,9.e,...2;1,ICH2995Q,dko,9.e,.2.2.11;2al,ZX10809Q,deo,l.e,..1.1;rw,XY62202Q,dfo,k.6,...1;1je,EB16989Q,dpo,l.8,..1.;2,GE00625Q,dpo,k.4,..2.2",
+"1,GT8579Q,dpo,k.8,...1;5,EB17417Q,dpo,9.6,.2..;2,PY3031Q,dpo,l.4,...1;3uk,EB17103Q,dlo,l.8,..7.;4xmaj,ML24906,aao,9.c,..1.1;b,MS67611,aao,k.6,.7.2.1;9,ZX11066,aao,k.6,1...1;f,MS67665,aao,k.8,11.34.7.8;qt,ZX11084,ajo,p.1,1...;c,MS67666,ajo,k.e,1.4.8.;rc,ML24921,ako,k.a,...1;f,EB18193,ako,l.c,1...;rf,ML23238,aio,k.e,.3..;9,MS67620,aio,k.e,.1..;3,EB18045,aio,l.g,.1..;5,XY62300,aio,k.e,.1..1;3,XY62313,aio,p.1,.3.2.;1,PY17026,aio,p.1,.1..1;3,EB18179,aio,l.g,..2.;1,ICH3250,aio,9.i,.1..;1,ML24861,aio,l.c,.1..;r0,SH0700,aoo,1.6,.2..;rz,BF5252,aex,3.g,...14;rp,MS67513,afo,9.7,4.7.6.4;4,BF5246,afo,l.i,.1..",
+"1ji,GT6003,apx,3.a,...19;h,XY6736,apo,3.h,...5;3u9,ICH3091,alo,l.a,..2.;1e5n,DX001,aqx,8.o,12.9.10.3;2,AS9916,aqo,f.s,6.1..;7,988-22,aqo,3.t,...1;1,1888-1,aqx,3.s,.6..9;1,1888-2,aqx,3.v,.1..4;1,1888-3,aqx,3.y,...2;b6ro,ML24930A,bao,p.1,2.2..;s2,ICH28861A,bjo,k.g,...5;1jf,XY62279A,bio,k.m,.4..;1je,GT8751A,beo,k.s,.2..;rr,XY62221A,bfx,k.m,.1..;3,EB17865A,bfo,k.e,.1..;20j4,GE90810F,eao,9.8,1.4.4.3;2,EB17574F,eao,k.6,.1..;b,AF12038F,eao,9.8,3.1..;2,EB17804F,eao,l.6,.1..;2,EB17922F,eao,l.c,.2.1.;1,GE90761F,eao,9.a,.1..;8,MS67628F,eao,l.e,2.14.2.;2,ZX11091F,eao,9.8,3.1.4.1;1,EB18251F,eao,k.a,.2..;2,EB18256F,eao,k.8,1...",
+"1,ML24836F,eao,l.8,.4..;1,GE90840F,eao,p.1,4.5.2.2;1,GE90839F,eao,k.c,.1..;1,XY62330F,eao,k.c,1.12..1;qs,ZX10934QF,ejo,l.c,3...;4,EB17966QF,ejo,l.c,..2.;4,XY660587QF,ejo,p.1,5...1;1,GT8830F,ejo,l.e,2..1.;1,XY62092QF,ejo,l.e,..1.;1,EB17860F,ejo,p.1,.1..;1,EB17400QF,ejx,b.h,.1..;1,XY6706F,ejo,p.1,2...;rk,AF12032F,eko,p.1,3...;2,XY62249QF,eko,l.e,..1.;2,ML24873F,eko,9.c,2.2..;3,EB18193F,eko,l.e,.1..;rd,GE90751QF,eio,l.h,15.20.4.;6,ML23239F,eio,l.g,.27..;1,MS67288F,eio,l.g,4.1..;2,ICH3089F,eix,9.g,4.5.14.4;2,ML24899F,eio,k.g,.1..;1,MS67580F,eio,k.i,.9..;1,EB17819F,eio,p.1,5.6.3.1;1,MS67530F,eio,q.3,.2..;2,GT8818F,eio,p.1,.6.1.",
+"1,ZX11030QF,eio,q.3,2...;3,PY18014F,eio,p.1,.7.1.;5,XY62300F,eix,k.h,.2..2;2,EB18162F,eio,q.3,.5.4.;2,MS67676F,eio,k.i,.1..1;1,EB18179F,eio,q.3,.2..;1,ML24861F,eio,l.e,1.2..5;1iy,ICH3255F,eeo,l.k,.2..1;rp,EB18195F,efx,l.i,9.14..;1je,BF2086QF,epo,k.c,...1;1,XY660448F,epo,k.c,.1..;i,PY3919F,epo,p.1,7.4..;9,PY3002F,epx,k.e,.5..;5,EB15952F,epo,k.6,.2..;l9eq,EB17523Q,dao,k.4,.1..;2,EB17597Q,dao,3.4,...7;1,ZX10903Q,dao,k.6,.33.3.2;3,ZX11014Q,dao,k.8,...1;4,ICH3111Q,dao,l.c,1...;9,EB17726Q,dax,9.6,.1..;3,EB17602Q,dao,k.6,...1;2,ZX11059Q,dao,p.1,...1;r2,ZX10934Q,djo,l.a,..1.2;b,ICH3235Q,djo,p.1,6..5.1;2,GT8815Q,djo,9.8,.1..",
+"rf,ICH2930Q,dko,l.e,..2.;4,EB17687Q,dko,3.g,...4;1,ZX11003Q,dko,k.a,.1..;4,EB17392Q,dko,9.g,..2.;rt,ZX11030Q,dio,p.1,2.3.3.4;2,ICH3233Q,dio,k.e,.5..;rk,CZS820Q,dox,3.0,...4;rn,ZX10933Q,deo,9.k,...1;3,ICH3116Q,deo,9.5,..3.2;2bi,WX0531Q,dpx,3.8,.1..2;4,PY0304Q,dpx,9.a,...1;4xq50,MS67628,aao,l.c,4.1.3.;5,EB18050,aao,,...3;1,EB18052,aax,3.8,...12;3,ICH3278,aao,l.c,2.3..;3,EB18218,aao,k.e,.3..;2bb,ZX11098,aix,9.g,.3..;rg,SH050,aoo,k.3,.3..;ry,XY660472,aex,3.k,...9;2b6,BF2088,apx,3.e,.1..8;4,XY6604,apo,,...14;3,GT8793T,apd,2.s,123.167.98.;7,XY6664,apo,9.c,.2..;1,EB17855,apx,3.e,...5;3,BF5258,apo,3.e,...1",
+"4,EB18300,apo,b.5,3..4.4;1hzu,983-1,aqx,e.o,.1..;2,5666-2,aqo,j.t,.-2..;4,1888-4,aqo,3.m,...2;2,237-1G,aqo,e.t,3...;4,7900-2,aqo,f.q,1...;2,8055,aqo,f.q,3...;3,983-2,aqo,f.v,2...;1,9877-1,aqo,f.q,.1..;2,3355-1,aqo,f.o,.1..;b8b1,ML24987A,bko,k.e,.2..;333,XY62254A,bfo,9.g,.1..;20j5,EB18050F,eao,k.c,1...;e,EB18218F,eao,p.1,1..2.;2,EB18192QF,eao,9.7,2.4..;rb,ICH31161QF,ejo,l.a,..3.;2,ML24869QF,ejo,l.c,.1..;1,XY62297QF,ejo,l.e,11.9.4.;1,XY62298QF,ejo,9.i,8.2.2.;rq,AF12160F,eko,p.1,1...;2,ICH3268F,eko,k.h,.1..;ro,EB18061F,eio,k.c,4.12.1.4;5,XY66781F,eio,k.h,...3;1,EB18170F,eio,k.g,3...1;1,GE90829QF,eio,q.3,1...",
+"2,AF12169F,eio,p.1,2.2.1.;2,BF2102F,eio,p.1,.3..1;3un,AW6005F,epo,l.7,3.1.4.;2,XY66641F,epo,9.c,.1..;4,XY6691F,epo,9.5,3..1.;4,GT8517QF,epo,b.i,.1..;2,XY660476QF,epo,l.c,.-1..;3uk,XY62163QF,elo,p.1,1...;l5kq,EB17759Q,dao,p.1,..1.;1,EB18022Q,dao,9.3,5.1.3.5;1,EB18023Q,dao,3.a,...10;a,EB18129Q,dao,b.i,50.112.74.8;l,EB18278QB,dao,3.8,...1;4,EB18435QB,dao,,...15;1,GT8217QB,dax,3.a,.2..;qm,EB17936Q,djx,9.6,.2..;9,GT8834Q,djo,p.5,6..2.2;5,XY62297Q,djo,l.c,6...;rg,XY62198Q,dko,l.e,..3.;9,XY62210Q,dko,l.e,.1..;3,EB18293Q,dkx,3.g,.5..7;2,ML24875Q,dko,9.c,..2.;rf,XY62296Q,dio,p.1,..7.;1,GE90759Q,dio,p.5,3.8.3.3;1,XY62151Q,dio,k.h,...1",
+"1jk,GT6008Q,deo,3.k,...8;rp,XY62288Q,dfo,k.g,2..3.2;2,ICH3251Q,dfx,b.g,.2..;1jr,PY2550Q,dpo,3.c,...4;9,XY62211Q,dpx,3.a,...4;d,BF5245Q,dpo,3.e,...7;yphgf,SH1022PC,aoo,k.2,.1..;1,SH3949PC,aoo,l.a,1..1.;1,SH2025TL119PC,aoo,l.a,.1.2.;1,SH1023PC,aoo,k.a,..1.;1,SH1024PC,aoo,k.2,7.2.4.1;1,SH1024-1PC,aoo,k.2,.-1.6.1;1,SH1029PC,aoo,k.2,2..8.;2,SH7454PC,aoo,k.4,6.5.10.;5xwm0,AM250001,abo,,-1...3;ccl,MS67683,aax,a.c,.1..;9,ZX11198,aao,l.6,...2;3,EB18244,aao,p.1,...3;1,EB18398,aao,9.6,...2;2,ZX11152,aao,l.a,..3.1;2,ZX11154,aao,l.a,...1;1,ML25996,aao,l.8,...2;4,EB18400,aax,3.8,...-1;5,ML25876,aao,l.a,..15.8;1,GT8885,aao,l.c,...1",
+"1,BF2093,aao,9.5,1...7;3,ZX10820,aao,l.8,...3;qr,FS528,ajo,l.c,...2;2,MS67707,ajo,a.h,..3.;1,ZX11070,ajo,m.8,...1;2,ZX11153,ajo,l.c,..1.;2,EB18405,ajo,l.a,..1.1;2,ZX11073,ajo,9.a,..-1.;1,EB18396,ajo,9.e,...18;rk,EB18225,ako,9.g,1.4..5;4,EB18334,ako,a.3,..1.2;1,FS540,ako,3.g,...11;3,AF12273,ako,l.a,...6;4,FS552,ako,9.k,2.2..;5,EB18764,ako,l.7,3.4.11.19;ra,MS67672,aio,l.e,1...4;2,MS67670,aio,l.5,3.6..;1,EB18333,aio,l.e,.1..1;1,ML24828,aio,l.e,..1.;1,ML24797,aio,9.7,.9.1.1;1,MS67706,aio,l.c,..1.;1,AF12217,aio,9.k,.1..;3,XY62378,aix,3.i,...-1;1,XY62385,aix,9.7,.4..8;1,ML24883,aio,l.7,4.3.3.11",
+"3,ML25861,aio,9.7,.4..11;1,GT8886,aix,9.7,.1..2;1,MS67715,aio,9.5,1...7;2,MS67717,aio,9.g,..1.3;2,YY24055,aio,l.k,.1..;3,MS67761,aio,9.k,..4.1;2aw,MS67708,afo,9.c,1.1.7.12;3,EB18694,afo,a.k,..1.;ri,ZX11206,ano,l.e,...1;1,ML25858,anx,b.9,3.1.2.2;s0,EB18756,apo,9.c,...10;1i05,0755-1,aqx,h.m,.1..;1,1168-6,aqx,7.s,.3..;3,WP321-1,aqx,h.m,5.5..4;2,158-1,aqo,7.k,3.2.5.;1,333-2,aqx,h.k,.1..;2,BL120-2,aqo,7.m,21.18.18.;b6rw,XY62323A,bao,9.e,...2;7,ML24827A,bao,l.e,.10..2;2,EB18292A,bao,l.a,.2..4;9,XY62160A,bao,a.c,.1.3.4;3,XY62349A,bao,l.a,...5;2,GE90859A,bao,l.6,..1.1;d,ZX11260A,bao,m.e,...2;1g,EB18987A,bao,l.g,..10.3",
+"p9,EB18250A,bjo,9.e,...11;1,FS525A,bjo,9.h,...1;4,GE90845A,bjo,l.g,...6;5,ML24991A,bjo,l.i,...1;1f,FS581A,bjo,l.i,...1;2,ML21118A,bjo,m.i,.4.1.;q6,ICH29061A,bko,9.e,...3;1p,FS587A,bko,l.k,..3.2;px,XY62325A,bio,9.h,...1;4,ICH3309A,bio,l.h,...4;6,GT8888A,bio,a.k,.1.2.;1j9,ICH3269A,beo,l.i,...1;2,ICH3286A,beo,l.h,...3;rw,XY62413A,bfo,l.g,...3;1jm,XY6751A,bpo,l.c,..3.3;2,XY6752A,bpo,l.c,.1..10;1,XY6760A,bpo,l.a,.1..;3,XY6763A,bpo,l.e,..4.1;4,PY3015A,bpo,m.e,...1;1i,GT8919A,bpo,l.e,..-1.;1yxo,MS67683F,eao,l.e,.1..3;1,MS676719F,eao,l.a,2.10..;1,EB18029F,eao,k.8,6...;5,GT8274QF,eax,9.e,.1..1;2,ZX11134QF,eao,9.e,3...",
+"4,MS67680F,eao,9.a,...4;e,GE90852QF,eao,l.a,...1;2,EB18285QF,eao,l.a,...1;1,GT8855QF,eao,l.8,.2..;2,XY62386QF,eao,9.7,11.3..;1k,ZX11300PF,eao,9.g,1...;p8,ZX11132QF,ejo,l.h,.1..;2,MS67375F,ejo,9.e,...7;1,ICH3093F,ejo,9.c,...6;8,ZX11073F,ejo,l.c,.1..7;rk,EB18313QF,eko,l.e,..1.1;1,ICH3327F,eko,l.e,...3;6,FS538QF,eko,l.h,-1...1;3,FS553F,eko,9.7,2.4..;rf,MS67672F,eio,l.h,.1.1.4;1,ICH2710QF,eio,l.h,.5.3.6;1,MS67670F,eio,l.h,.1..2;2,EB18257F,eio,l.e,...10;3,ML24828F,eio,l.g,.1..1;1,ZX11190QF,eio,l.g,.1..4;2,XY62405QF,eio,l.7,.1..16;1,XY62352QF,eio,l.g,.1..;1,PY18019F,eio,l.7,...8;1,MS67713F,eio,l.7,.1..10;1,XY62371QF,eio,9.7,.6..13",
+"2,XY62378F,eio,9.k,.1..2;1,XY62385F,eio,9.h,...9;1j3,ICH3271F,eeo,l.g,...1;3,FS569F,eeo,o.k,..3.;rp,EB18306F,efo,l.k,.1..;2,ML24838F,efo,9.i,...1;2,ZX11197QF,efo,9.a,..2.9;1,MS67708F,efo,l.e,...12;2,EB18694F,efo,l.m,.1..3;layy,EB15794Q,dao,9.5,3...;4,YY24048Q,dao,9.c,.4.1.4;2,GE90763QB,dao,9.6,2.3..5;5,EB18273QB,dax,3.6,...1;6,EB17845Q,dao,9.1,..3.2;1,GE90782Q,dao,b.a,...-1;1,GE90725Q,dao,l.8,...3;1,GE90841Q,dao,a.6,..2.1;3,EB18321Q,dao,9.4,...2;3,EB18322Q,dao,l.1,...;1,GT8852Q,dao,a.8,..1.2;1,GT8854Q,dao,a.4,..2.1;2,RF1603Q,dao,l.a,...1;1,XY62344Q,dao,l.a,..-1.;1,XY62343Q,dao,l.6,...1;3,ICH28781Q,dao,l.8,.1..",
+"1,GE90849Q,dao,3.8,...1;2,XY62366Q,dao,l.c,...6;1,XY62345Q,dao,l.6,...3;2,XY62341Q,dao,l.c,...1;1,ZX11196Q,dao,a.4,.1..;1,GT8855Q,dao,a.6,...1;6,GE90852Q,dao,a.8,...3;qe,ML24853Q,djo,l.a,..3.7;1,ZX11132Q,djo,9.e,...3;1,XY62328Q,djo,9.5,13.5..4;2,RF1001Q,djo,9.e,.1..13;3,XY62370Q,djo,9.e,.1..;3,EB18626Q,djx,9.c,.1..;ri,DH103151Q,dko,l.a,...1;2,ZX11131Q,dko,9.g,.6..9;1,ZX11187Q,dko,9.c,6..1.;1,GT8275Q,dko,9.8,..1.4;3,FS535Q,dko,9.e,2...2;1,ICH3310Q,dko,l.c,...2;2,EB18313Q,dko,9.c,...;2,FS537Q,dko,l.7,3.6..;2,GE90850Q,dko,3.8,.1..;1i,XY62474Q,dko,9.i,3...;px,ICH2710Q,dio,9.5,5.4..;2,XY62354Q,dio,9.g,...1",
+"1,EB17593Q,dio,9.5,..2.2;2,ICH3035Q,dio,9.e,5...5;1,ML24808Q,dio,a.5,...5;7,ZX11190Q,dio,l.e,...3;3,XY62376Q,dio,l.h,3..1.1;1,XY62371Q,dio,9.g,3.2.-1.4;1j2,ML24852Q,deo,9.e,...1;1,ICH3285Q,deo,9.h,..14.5;rw,EB18323Q,dfo,9.a,...2;2,PY18017Q,dfo,l.h,.1..2;1,ML25998Q,dfo,a.g,.1.2.;1,ZX11197Q,dfo,a.3,12.2.2.9;rj,XY62367Q,dno,9.g,1..1.5;rz,XY660405Q,dpo,9.a,...4;3,PY3007QB,dpo,9.3,.1.1.7;1,GE00688QB,dpo,3.8,...25;2,GE00647Q,dpo,l.6,.1.1.3;4xhnp,SRSBI25002,ago,6.e,...4;1,SRSPA25002,ago,3.8,1...;i,SRSPA25012,ago,6.g,...3;3,SRSSK25002,ago,i.8,...1;8gq,ZX11199,aao,,...5;3,MS67680,aao,9.a,..1.6;4,MS67705,aao,l.a,.1..;3,EB18336B,aao,9.5,.2..1",
+"1,EB18340B,aao,9.1,5.3.2.9;b,EB18539,aao,l.8,...;7,EB18496,aao,9.1,11.3.11.;1,EB18497,aao,c.1,7.2.9.;1,MS67736,aao,l.8,...1;1,MS67719,aao,9.5,.2..6;1,EB18554,aao,9.1,..1.;1,AF12282,aao,l.8,...2;3,PY18025,aao,l.6,..1.5;1,ICH3361,aao,l.5,.6..6;1,AF12277,aao,9.c,...2;1,ZX11235,aao,l.a,.1..;2,MS676289,aao,l.c,...6;1,EB18718,aao,l.6,...2;5,ML24932,aao,l.a,1..-1.7;1,BJ2503,aao,c.3,3..2.;5,SH818T,aad,2.c,38.44.54.;1,SH2032T,aad,2.g,-1...;1,SH24055T,aad,2.8,58.46.37.;5,ML25008,aao,9.a,...1;1,ML25826,aao,l.c,...3;1,ML25006,aao,9.c,...7;4,GT8912,aao,l.c,..1.4;1d,ZX11236,aao,9.a,.1..3;1,EB18851,aao,l.5,..2.",
+"1,EB18852,aao,n.a,.2..4;1,EB18846,aao,n.c,..1.;1,EB18850,aao,l.8,..2.;2,EB18847,aao,a.5,.5..;4,EB18982PB,aao,9.6,.1.4.;2,EB18968PB,aao,9.8,..1.1;2,GE00700PB,aax,a.a,...1;3,XY62486,aao,l.1,..-1.6;1,XY62442,aao,9.8,...1;1,ML25806,aao,9.c,1...;1,EB19011,aao,l.8,...4;4,XY62443,aao,9.a,..6.;1,EB19118PB,aao,9.8,...4;nt,XY62360,ajo,9.e,...1;3,MS67687,ajo,9.g,..4.6;1,ML25899,ajo,l.g,..2.;1,ZX11224,ajo,9.a,.1..5;5,AF12306,ajo,l.9,...16;1,EB18839,ajo,l.e,..5.1;2,XY62470,ajo,9.a,..1.6;2,EB18714,ajo,l.h,1..1.2;1f,XY62465,ajo,l.c,...1;q7,GE90888,ako,a.e,.2.1.;2,FS566,ako,l.g,..1.4;1j,EB18896PB,ako,b.g,4.2.1.11",
+"1,ML21110PB,ako,m.5,.1..;3,XY62487,ako,l.6,..1.;1,SH2878,ako,3.c,...4;pv,MS67695,aio,l.e,...1;9,MS67709,aio,l.h,..1.1;3,XY62377,aio,l.e,...3;1,MS67735,aio,l.g,.1..4;4,MS67756,aio,l.g,...3;1,BF2111,aio,l.e,5...4;2,ZX11215,aio,9.h,...1;3,GT8903,aio,l.g,.1..3;5,GT8911,aio,9.5,...4;1,EB18706,aio,9.k,.1..;1,ML25816,aio,l.k,..1.;1g,GE00695,aix,9.5,6..1.6;ph,SH0100C,aoo,k.a,-1...;3,SHSY103C,aoo,1.c,9...2;1i,CZS821PCB,aoo,3.2,...1;1,XU001PCB,aoo,g.6,2..2.;2,SHYD1536C,aoo,0.6,-2...;1,SHYD1848C,aoo,0.6,-1...;1hv,ML24838,afo,9.h,.2..4;1,AF12248,afo,l.7,6..2.6;1,ML24810,afo,a.g,..1.7;2,XY62361,afo,l.a,...3",
+"3,PY3016,afo,l.9,.2..8;rl,ZX11210,ano,l.i,..-1.;1j,YY25401,ano,l.g,1...4;rs,GT6034,apo,m.a,..2.1;1,GT8920,apo,l.8,..1.1;1,XY660414,apo,l.c,...1;1,XY660418,apo,9.5,.6..1;1,XY6804,apo,l.3,...3;31g,EB18363,aho,3.c,...1;7,GT8895,aho,m.5,3...;1ex5,SHB6688-11,aqo,7.h,.1..;b6s3,EB18354A,bao,l.8,...1;6,XY62391A,bao,l.c,...2;5,ZX11218A,bao,9.c,...7;1,ICH3343A,bao,l.c,-1...;2,EB18600A,bao,a.c,...1;5,XY6770A,bao,9.a,...1;4,ICH3375A,bao,l.e,...1;1f,ICH3350A,bao,l.g,...9;1,ZX11281A,bao,l.e,.1.1.6;1,XY62467A,bao,l.e,...1;1,XY62476A,bao,l.k,...;pq,XY62392A,bjo,l.c,..2.;2,GT8873A,bjo,l.e,...1;rl,XY62374A,bko,l.e,1...",
+"3,EB18563A,bko,l.a,...2;1m,XY62466A,bko,9.h,.1.1.;q3,GE90749A,bio,c.9,.1.2.;1,GT8707A,bio,9.g,...1;1,XY62393A,bio,l.k,...1;1,ICH3335A,bio,l.g,.4..;1m,ICH3398A,bio,a.m,1...;3,XY62475A,bio,l.k,...8;pz,SH887AC,boo,0.6,1...1;ru,ICH2892A,beo,l.g,...1;1,ZX11225A,beo,l.m,...1;1,ICH3376A,beo,l.k,..2.9;1f,XY62451A,beo,l.h,-1...;q9,XY6758A,bfo,9.h,...2;1,EB18810A,bfo,l.e,...3;1,XY62447A,bfo,a.e,..-1.;rs,ICH3342A,bno,l.g,...1;rr,XY660340A,bpo,a.a,.1..;2,AW6029A,bpo,9.e,...3;3,XY6761A,bpo,9.a,..1.;4,PY3012A,bpo,9.c,1.5..2;1m,YC032803A,bpo,l.c,...;1,GT8923A,bpo,m.c,...;1yxp,ML25997F,eao,l.a,-1.14..2;3,EB18315F,eao,l.a,.1..",
+"1,MS67698F,eao,l.c,...6;1,EB18340F,eao,9.6,...2;2,MS67700F,eao,l.c,...3;1,EB18352QF,eao,l.6,..1.8;1,XY62311QF,eao,l.a,1...;3,ZX11220F,eao,l.8,.1..4;2,MS673189F,eao,l.c,...9;1,MS67737F,eao,l.c,.1..6;3,ICH3330QF,eao,l.c,.1..2;1,EB18496F,eao,a.8,.1.2.2;1,EB18497F,eao,l.8,.1..;3,GE90865QF,eao,l.a,..1.3;1,AF12282F,eao,a.a,...6;8,ZX11217QF,eao,a.c,...6;2,ZX11221QF,eao,l.a,...3;2,PY18025F,eao,l.6,...;3,EB18599QF,eao,l.c,.1..1;3,AF12316F,eao,l.a,...7;2,MS676289F,eao,l.e,...7;1,ZX11277F,eao,l.5,..1.11;2,BJ2503F,eao,l.5,1...2;1,GE90882F,eao,m.a,...7;1g,EB18851F,eao,l.a,1...;1,EB19016F,eao,l.8,...1;2,EB18846F,eao,9.e,...1",
+"1,ICH3380QF,eao,l.c,...2;1,ML25008F,eao,l.c,.1..15;1,EB18849F,eao,m.8,...1;1,EB18847F,eao,l.g,..3.2;1,GE90899F,eao,9.a,.1..;1,GE90901QF,eao,l.c,...1;1,EB18932F,eao,m.8,1...;1,XY62463F,eao,m.a,.1..;3,ZX11291F,eao,9.a,...8;3,XY62453QF,eao,9.a,...4;1,MS67606F,eao,l.8,..1.10;2,ICH3405F,eao,9.c,...2;4,GE908971QF,eao,9.8,...7;oa,MS67687F,ejo,l.h,.1..8;3,EB18396F,ejo,l.g,...3;5,XY62127QF,ejo,l.e,..1.;1f,EB18714F,ejo,l.h,...2;1,XY62477QF,ejo,l.a,..8.;3,ICH3404F,ejo,m.c,.3..;1,XY62497F,ejo,l.c,2...7;q6,ML25838QF,eko,9.c,...1;2,ZX11104F,eko,l.h,1...3;4,ICH3381F,eko,l.c,..2.;1l,EB18896PF,eko,9.h,...4;1,ICH33551QF,eko,9.a,...4",
+"1,ML21110PF,eko,l.g,...1;1,ICH3411QF,eko,l.i,...1;1,ICH3412QF,eko,l.8,..3.;pr,ML24813F,eio,9.h,..1.3;1,AF12231F,eio,l.e,...1;1,EB18414F,eix,9.h,...2;1,MS676921F,eio,l.7,1..1.1;1,MS67695F,eio,l.g,...2;1,ZX11208F,eio,l.e,...2;1,MS67709F,eio,l.i,1...7;1,ICH3302QF,eio,l.e,.1..9;1,GT8860QF,eio,l.h,...2;2,MS67715F,eio,l.g,...7;1,ML25885QF,eio,m.m,...9;1,YY24055F,eio,l.m,..1.3;1,EB18841F,eio,l.h,.1..;1,MS67735F,eio,l.h,...6;1,GT8893F,eio,l.h,...9;1,MS67756F,eio,l.h,...3;1,BF2111F,eio,l.g,.1..;2,ICH3384F,eio,l.e,...4;1,GT8916F,eio,l.e,...1;1f,AF12376F,eio,l.o,...2;1,ZX11243F,eio,a.g,...7;2,GE00695F,eio,l.e,.1..2",
+"1hi,GT8880QF,eeo,l.e,...3;1,GE90896F,eeo,l.e,...2;1h,ICH3413QF,eeo,l.e,.1..6;qc,XY62361F,efo,l.c,...4;1,ZX11075F,efo,9.g,..2.3;1,EB18842F,efo,9.k,-1...;rp,ZX11206F,eno,l.g,...1;rr,BF2108QF,epo,l.5,...5;3,BF8122QF,epo,l.c,.1..;1h,XY6804F,epo,l.a,...;31n,BF5066F,eho,l.5,...1;rq,AF12283F,elo,l.c,..7.1;l5kn,EB18378Q,dao,9.8,...6;1,EB18329Q,dao,l.8,..1.6;1,XY62359Q,dao,9.8,...5;4,GE90854Q,dao,l.6,...2;1,EB18279Q,dao,9.1,.1..;1,XY62311Q,dao,9.8,1...;1,EB18352Q,dao,l.1,2..1.17;4,XY62384Q,dao,l.a,1.1..;4,ZX11201Q,dao,a.8,.1..8;1,ICH3330Q,dao,9.5,1...3;2,ZX10316Q,dao,9.8,...1;1,ML25839Q,dao,9.5,9..17.7;1,GT8880Q,dao,9.c,..3.3",
+"2,XY62424Q,dao,l.8,.1..1;2,XY62368Q,dao,l.8,...5;2,GE90865Q,dao,9.8,.2..12;2,EB18522Q,dao,l.6,2.1.4.7;1,EB18587Q,dao,a.6,...2;1,XY62407Q,dao,9.8,.1..;1,ZX11221Q,dao,9.8,1...;3,ZX11219Q,dao,9.6,.1.2.4;1,EB18598Q,dao,9.8,...1;2,ICH3352Q,dao,l.a,...1;2,EB18874Q,dao,9.8,..3.17;1,GT8869Q,dao,a.a,1...-1;1,GE90872Q,dao,9.6,.1.1.3;1,GE90873Q,dax,9.1,.2.7.2;1,EB18599Q,dao,9.a,.1..3;1,EB18809Q,dao,9.6,...5;4,GT8908Q,dao,9.c,4.2.1.3;1,EB18795Q,dfo,9.a,...2;4,ICH3380Q,dao,9.a,.1..6;1,ICH3371Q,dao,9.8,1.1..7;1,ICH3378Q,dao,l.8,1...9;1f,GE90890Q,dao,b.3,1.1.1.10;1,ML25810Q,dao,l.8,...1;1,GE90891Q,dao,9.8,1..4.31;1,ICH3388Q,dao,9.8,...4",
+"1,EB18884Q,dao,l.8,..2.;2,ML21116Q,dao,l.5,...8;1,EB18818Q,dao,b.a,...3;3,AF11829Q,dao,l.8,...17;2,PY17057Q,dao,9.8,1...13;3,EB18988Q,dao,9.c,...5;3,EB18840Q,dao,9.8,...1;1,XY62520Q,dao,9.6,...1;2,SH809Q,dao,a.8,...2;1,EB19193Q,dao,l.3,..1.;o6,ICH3339Q,djo,l.e,..1.16;1,XY6766Q,djo,9.h,1.1..3;1,XY62381Q,djo,l.5,11.10.8.;3,GT8902Q,djo,9.a,..3.7;1,EB18590Q,djo,9.g,.1..2;1,ICH3353Q,djo,l.a,..2.1;1,XY62127Q,djo,l.c,.1..3;2,GT8899Q,djo,9.e,..2.1;1j,ICH29521Q,djo,n.c,2.3.2.1;pz,ICH3323Q,dko,9.a,5..3.10;1,ICH3288Q,dko,9.a,3..1.;3,XY62383Q,dko,9.c,.1.1.8;1,EB18468Q,dkx,3.c,.1..;3,EB18685Q,dko,l.h,..3.7;2,ICH3367Q,dko,3.c,...1",
+"5,ICH3372Q,dko,l.8,..4.;1h,SH8875Q,dko,9.g,...10;1,XY62469Q,dko,9.a,1.1..8;1,ICH3412Q,dko,l.6,1...2;pv,ICH3302Q,dio,l.c,2..1.;2,ZX11151Q,dio,l.e,..4.;3,GT8860Q,dio,l.g,.1..4;1,ML25885Q,dio,9.k,...1;2,XY62418Q,dio,9.5,..1.5;1,GT8866Q,dio,9.e,...6;2,XY62409Q,dio,l.h,...5;2,ML25819Q,dio,l.g,..2.;3,ML25859Q,dio,9.e,.1.2.3;1,ICH3023Q,dio,9.g,...1;1j,XY62450Q,dio,9.g,...1;2,GT8915Q,dix,9.e,.2..4;1,ZX11269Q,dix,l.e,.1.2.;1,ZX11273Q,dio,9.g,.1..12;2,EB18972Q,dio,a.e,1...;pl,SHYD958QC,doo,0.8,-2...;1,SH1563QC,doo,0.4,.2.2.-1;rr,ICH3334Q,deo,9.5,...18;1,XY62126Q,deo,9.e,.2..2;1f,ICH3413Q,deo,9.c,...6;qc,ZX11194Q,dfo,l.h,.1..",
+"1,EB18588Q,dfo,9.e,1..-1.3;rt,XY62436Q,dno,a.5,3..6.6;rq,BF2109Q,dpo,l.8,.1.1.-1;1,BF2108Q,dpo,l.3,..1.4;4,PY3014Q,dpo,9.8,...6;2,BF8119Q,dpo,l.a,.3..;9,PY3019Q,dpo,l.c,1.1..1;3ui,ICH3395Q,dlo,l.8,1...;4xmbu,EB18900,aao,,...5;3,EB19003,aao,l.6,.4..4;2,XY6792,aax,9.a,.1..;4,EB19038,aao,n.4,...2;2,EB19279,aao,9.8,...1;3,ICH3427,aax,3.c,.1..;1,EB19089,aao,9.6,.1..;5,GE90915,aao,l.6,.2..;3,ZX11289,aao,9.c,.1..;1,EB19185,aao,l.6,..1.2;3,XY62526,aao,3.a,...2;f,BJ2571,aao,3.6,...7;4,AF4581,aao,,...2;1,GT9007,aao,l.6,1..2.2;3,EB19535,aao,,...2;oz,XY62511,ajx,9.e,.1.6.;1,XY62479,ajo,l.e,..3.",
+"3,ICH34271,ajx,3.c,.1..;9,XY62524,ajo,l.e,1.4.12.;1,AF12426,ajo,l.e,..2.;4,ZX11317,ajo,9.c,..9.;sq,EB18953,ako,9.e,1..10.;2,XY62161,ako,l.g,..7.;1,ZX11290,ako,9.8,..19.;1,AF12345,ako,,...13;1,XY62559,ako,9.g,..5.;2,AF12415,ako,9.a,..18.;6,EB19314,akx,9.5,.1..;q7,XY62525,aio,l.g,3.2.1.2;7,EB19312,aio,l.h,.3..;2,MS67789,aix,b.g,.1..;1j2,BF5267,aeo,l.5,5.17.3.7;2,GT8935,aeo,3.o,...6;3,AF12433,aex,9.e,...1;rn,GE90908,afx,9.i,.2..;1,EB18908,afo,3.c,...3;1,MS67785,afo,l.e,.1..;rq,YY25002,ano,l.g,..1.;1,BJ2561,ano,3.a,...5;rr,XY6807,apo,l.a,.2..;3,WX0529,apx,3.8,...10;2,XY6826,apo,n.5,3.2.1.",
+"3,BF2117,apo,l.6,-1...;5,GT8976,apo,3.o,...4;3uj,EB18878,alx,3.a,.6..;ckxk,EB19031A,bax,l.8,.1..;b,ML21137A,bao,l.h,...1;3,XY62501A,bao,l.c,..2.;3,ML21133A,bao,l.g,.1..;6,ML21183A,bao,l.1,10.10.9.13;3,EB19371A,bax,9.8,.1..;r2,XY62496A,bjo,l.e,.2..;8,EB19381A,bjo,l.a,.6..;rm,ICH3422A,bko,l.e,.1..;1,XY62506A,bkx,3.m,.1..;1,EB19101A,bko,l.i,1..1.;1,ICH3433A,bko,l.g,..1.;2,ICH3431A,bko,l.e,..2.;rm,XY62491A,bio,l.k,2.1..1;4,XY6835A,bio,l.k,2...;2,ZX11318A,bio,l.g,.1..;1,EB19203A,bix,9.g,.1..;2b6,EB19024A,bfx,l.h,.1..;4,AF12430A,bfx,9.e,.1..;1jf,GT8928A,bpo,l.e,...1;5,YC6050A,bpx,l.g,1.1..;6,GT8930A,bpo,l.e,.2.2.1",
+"1yz8,ZX11286QF,eao,l.7,2.2.4.;1,EB17597QF,eao,l.6,.17..;3,EB19003F,eax,l.8,3.4..;1,EB19038F,eao,l.6,1...;4,XY62534QF,eao,l.g,.2..;1,EB19089F,eao,9.8,5.5.8.;1,XY62454QF,eao,l.9,3.3.3.4;1,EB19128QF,eao,l.6,.6..;6,EB19329F,eao,l.a,...3;4,EB19057F,eao,9.6,.1..;2,XY62527F,eax,l.c,8.6.4.4;1,ZX11247F,eao,9.8,3..1.;1,ML21165F,eao,l.e,.6..;1,EB19390F,eao,9.a,7.3.1.;4,ZX11343F,eao,l.e,4.3.2.;1,EB19337F,eao,l.5,14.10.10.;4,MS67792F,eax,l.5,11.21.8.3;1,ICH3467QF,eao,k.a,.10..;qu,XY62479F,ejo,l.g,..2.;1,XY62529F,ejo,l.e,7.1..7;8,AF12426F,ejo,l.e,6..4.;2,EB19286F,ejo,9.e,3.1.1.;1,ZX11332QF,ejo,l.g,1.2..;rg,FS591QF,eko,l.o,5.4..9;1,XY62533QF,eko,l.m,1...",
+"1,XY62473QF,eko,l.5,11.15..16;2,EB19175F,eko,l.c,..1.;rl,ZX11305F,eix,l.c,9.16.2.;1,GE90905F,eio,l.e,7..3.;2,ICH34341QF,eio,l.m,.1..;1,MS67786F,eio,9.e,...-1;1,XY62540QF,eio,9.h,.1..;2,ICH3452F,eio,l.h,2...;2,AF12439F,eio,l.5,16.10.12.2;rj,XY811QFC,eoo,0.6,-2...;rt,BF5267F,eeo,l.5,14.9.4.3;1,XY62401AF,eeo,l.h,.9..4;1,XY62472QF,eeo,9.9,18.16..17;rs,ZX11297QF,efo,l.i,.2..;1,MS67793F,efx,l.k,2.4.3.;ro,YY25002F,enx,l.h,..9.1;s1,PY3029QF,epx,9.e,1...;3,GT8962F,epx,l.e,.2..1;1,BF2119QF,epo,9.5,7.9.35.5;1,XY6892F,epo,l.7,3.5.29.6;3ui,EB19090QF,elo,l.g,1..12.2;1,ZX11345F,elo,l.c,4.2.15.;l5kn,XY62485Q,dao,l.8,6.6.2.1;1,ZX11286Q,dao,9.5,.1.1.;1,ZX11283Q,dao,,...2",
+"5,EB19127Q,dao,9.a,...2;1,EB19198Q,dao,9.c,.1.1.;2,EB19128Q,dao,9.6,.1..1;1,XY62454Q,dao,9.9,4.5.5.6;1,SH5091Q,dax,b.a,.1..;4,EB19004Q,dao,b.5,11.6.7.1;2,EB19196Q,dax,9.c,.1..;2,EB19222Q,dax,3.8,.9..16;2,EB19197Q,dao,3.g,...8;1,ZX11330Q,dao,l.8,1...;4,EB19242Q,dao,9.e,1.2..;1,ZX11288Q,dax,9.h,1.1.17.2;2,EB19411Q,dao,3.8,...2;qy,EB19076Q,djo,,...6;1,ICH2822Q,djo,l.c,.2.5.;1,ZX11302Q,djo,9.c,1.2.7.4;1,XY62530Q,djo,,...1;3,ML21139Q,djo,,...2;2,EB18963Q,djx,l.g,.1.20.;1,SH170QT,djd,2.g,34.44.29.;1,SH8109QT,djd,2.g,51.84.47.;1,XY62572Q,djx,3.c,.1..4;1,ICH3420Q,djo,3.c,...9;5,ICH3450Q,djx,3.c,.1..;rb,XY62480Q,dkx,9.o,.1..",
+"4,XY62533Q,dko,l.k,6.1.6.3;1,XY62538Q,dko,l.8,1.1..1;1,EB19041Q,dko,n.k,10.12.7.3;1,SHY709Q,dkx,3.g,.1..5;rl,AF11881Q,dio,l.5,6.5.1.;4,ICH3423Q,dio,9.h,.1..4;2,YY25004Q,dio,9.h,2...2;1,XY62540Q,dix,9.g,.1.2.;1,JY0011Q,dio,l.e,11.4.1.10;1,ML21155Q,dio,l.7,3.10.3.3;rj,XY811QC,doo,0.6,...1;4,SH111QC,doo,0.h,-1.1..;1,SH74187QC,doo,0.9,..1.;4,SH92337QC,doo,0.5,4.6.28.;ro,XY62571Q,deo,,...8;2,ZX11327Q,deo,9.e,...5;rn,ZX11271Q,dfo,9.9,1.4..;3,ZX11297Q,dfo,9.h,1.3..;1,SH2082009QT,dfd,2.k,24.44.41.;1ji,JY0002Q,dpo,l.5,4.5..9;1,PY3026Q,dpx,l.c,.1..;3,BF2115Q,dpo,,...3;7,JY0004Q,dpo,3.e,...2;7,BF2119Q,dpo,l.5,..2.1;3ub,SH6952Q,dlx,b.a,.2..",
+"1,EB19090Q,dlx,n.7,2.3.18.3;4xmbw,EB19408,aao,b.h,1..2.2;7,GT8978,aao,3.g,...3;1,ML21193,aao,b.7,.2.2.2;1,MS67783,aao,,...3;2,XY62553,aao,l.9,5.13.5.5;1,GE90919,aao,l.5,4.6.6.4;c,EB19541,aao,,...1;8,ZX11368P,aax,l.5,3.3.6.4;2,XY62736P,aax,l.7,1.1..1;1,EB19570PB,aao,l.7,5.5.3.11;2,ML21217P,aax,b.7,2.1.1.;1,AF12462,aax,3.6,.1..;2,AF12499,aao,l.5,3.9..;2,ML21209,aao,l.5,12.11.8.8;2,AF12538,aao,,...2;1,XY62751,aao,l.5,5.18.5.3;1,MS67802,aax,b.8,.1..4;p2,XY62594,ajx,n.c,5.5.4.2;2,EB18933,ajo,l.7,16.48.13.7;1,EB19435,ajo,9.e,1.2.2.;2,XY62588,ajo,3.c,...1;1,MS67805,ajo,n.5,3.7.3.2;2,GT9023,ajo,n.5,15.14.11.11;1,GT9055,ajo,9.5,2.2.3.4",
+"2,EB16483,ajx,b.k,..17.;rh,XY62554,ako,l.5,6.7.6.5;2,EB19293,akx,l.k,4.1.10.2;2,ZX11344,ako,3.e,...6;4,ZX11341,ako,n.5,3.1.3.2;6,XY62740,ako,n.a,..12.;rc,MS67788,aio,l.7,1.3..;4,GT9009,aix,n.i,8.9..;2,EB19534,aio,l.7,12.3.12.9;1,MS67801,aio,l.7,11.13.13.8;1,XY6881,aio,l.k,6.18.7.7;1jc,XY66047201,aeo,,...9;3,XY62576,aeo,n.v,1..2.;2,ML21190,aex,l.o,1.3.3.1;2,HSB707,aeo,l.13,.1.1.;rm,EB19402,afx,3.g,...2;2,EB19479,afx,l.9,2.4.3.3;4,EB19490,afx,l.9,1.7.5.1;1je,SH44501,apo,,...4;1,GT6037,apo,,...3;1,XY6838,apo,3.g,...5;2,XY6842,apo,,...9;1,GT8957,apo,,...6;5,EB19366,apo,,...4;2,XY667601,apx,l.e,.1..",
+"1,GT9002,apx,3.c,...15;1,XY6839,apo,l.g,3..1.;1,BF2225,apx,b.5,9.4.6.3;1,BF2221,apo,3.g,...1;1,XY6879,apo,3.c,...13;6,XY6849,apo,3.k,...3;4,BF5279,apo,9.h,2..2.1;4,XY6872,apo,l.7,2.7.2.2;3,GT9003,apo,9.9,.4.6.3;3,GT9043P,apx,l.7,.1..;1,JY0038P,apo,l.9,-1.9.2.;3,EB19462,apx,b.5,2..11.9;1,GT9045PB,apo,l.5,7.4.10.8;2,XY6884,apo,l.m,3..3.4;2,GT9044P,apx,l.7,1.1.5.3;1,GT9027,apo,l.7,12.1.10.10;1,XY6895,apo,,...5;1,XY68951,apo,l.5,4.4.7.4;1,XY6910,apo,l.7,7.9.8.9;1,BF8132,apo,n.7,3.-1.11.5;2,XY67361,apo,n.7,3.2.5.6;3te,ML21158,alo,l.c,..9.;1,GT8986,alo,,...12;1e5j,8505-11,aqo,h.m,15.14.13.;1,855-18,aqo,7.k,.1..",
+"1,7651-11,aqx,3.v,...25;2,F772-1,aqo,h.t,7.1.9.;b6s7,EB19377A,bax,l.8,.2..;1,ICH3464A,bao,n.g,1...;5,ICH3447A,bao,l.a,1.1..;n,SH122A,bax,l.e,.3..;qr,GT9008A,bjo,l.8,.1..;1,EB19465A,bjo,l.g,1.6.5.6;1,ICH3465A,bjo,l.e,1...;1,EB19423A,bjx,n.a,.1..;1,ICH3446A,bjo,l.e,.1..;1,GT9018A,bjx,l.e,.1..;2,ZX11358A,bjo,n.5,8.7.4.;1,EB19516A,bjo,n.7,4.7.2.;1,XY62725A,bjo,l.5,11.12.16.15;3,EB19430A,bjo,l.e,5.1..;2,XY62730A,bjo,n.3,2.8.3.2;rd,XY62589A,bko,l.g,..2.;3,EB19500A,bko,l.8,..1.;5,GT9015A,bko,9.5,2.4.3.6;1,ICH3462A,bko,n.5,1.2..;2,XY62707A,bko,9.g,9.12.6.3;2,ZX11348A,bkx,l.k,3.3..;4,XY62727A,bko,l.e,.1..;1,XY62731A,bkx,n.7,7.7.6.",
+"1,ICH3481A,bko,n.e,.2..;r7,XY62546,aix,9.h,.2.2.;1,EB19418A,bix,l.g,.2..;4,XY62713A,bio,l.e,.1..;2,ICH3472A,bio,l.g,.3..;1je,EB19374A,beo,l.h,...1;9,XY62726A,beo,n.7,4..2.;1,ML21211A,bex,3.o,.2..;2b2,GT8947A,bpx,3.e,.1..;1,GT8956A,bpx,3.e,.1..;1,GT8971A,bpo,l.5,1...2;c,GT8967A,bpo,l.h,..1.;a,GT8993A,bpo,l.g,5.5.1.;8,BF5281A,bpo,l.i,..4.1;3tz,GE90913A,blo,l.c,...1;1v4r,EB19300F,eao,l.9,3..3.;2,EB19408F,eao,l.7,.3.2.;3,EB19359F,eao,l.c,.1..;3,ML21193F,eao,l.7,.4.3.;2,MS67783F,eao,l.3,5.4.6.;2,XY62553F,eao,l.9,9.10.8.;1,EB19505QF,eao,n.5,11.13..;1,ICH2750QF,eax,3.c,.1..;1,EB19395QF,eao,n.5,2.4..;1,XY62587QF,eax,l.9,16.10.10.",
+"2,EB19511QF,eao,9.8,.1.2.;2,EB19414QF,eao,l.9,19.20..;1,EB19484QF,eao,k.3,15.9.20.;1,XY62715F,eao,l.5,11.7.19.;4,EB19570PF,eao,l.h,6.3.8.;2,XY62736PF,eao,l.7,1..5.;1,ZX11368PF,eax,9.7,3.5.3.;1,ML21217PF,eao,l.g,.2..;4,EB19519AF,eao,n.7,5.7..;1,EB19520QF,eao,l.9,9.5.15.;1,GE90947QF,eax,b.1,.13..;3,EB19571QF,eao,l.5,6.5.7.;qn,XY62594F,ejo,9.e,1.3..;2,EB18933F,ejo,l.7,16.8.12.12;3,GT9024F,ejo,b.7,12.10..10;2,EB19612QF,ejo,l.i,..3.;1,XY62735QF,ejx,3.k,.1..;ro,ZX11344F,eko,l.g,3.1.1.;2,XY62554F,eko,l.e,6.4.15.2;1,GT8982F,eko,l.e,5..2.;1,EB19293F,ekx,b.m,.1..;1,XY62588F,eko,n.5,5.5..7;1,XY62703QF,eko,l.9,2.4..3;1,GT8985F,eko,l.e,1..15.;1,EB19442F,eko,l.k,..1.",
+"rf,XY62695F,eio,l.g,.2.3.;1,ICH3460QF,eio,l.h,.1..;2,GT8990QF,eio,l.9,3..5.;1,AF11195QF,eio,l.7,11.11.11.;1,EB19478QF,eio,l.7,15.10.13.;1,EB19531F,eio,l.h,.13..;1,GT9009F,eio,l.k,..1.;1,ZX11371F,eio,n.9,13.9..;1,XY62713AF,eio,l.e,9.10.8.;1,EB19534F,eio,l.7,13.9.56.;2,ICH3477QF,eio,l.7,2.3.5.;1,MS67801F,eio,l.7,12.39.15.;rf,SH910FC,eox,3.4,.1..;rs,XY62558QF,eeo,l.9,2.1.2.2;1,XY6843F,eeo,l.9,1..1.2;4,HSB701QF,eeo,l.m,2.1.3.1;2,ZX11347QF,eex,l.5,8.2.4.8;5,ML21187F,eeo,l.d,..2.;rg,GE90920F,efx,3.c,.1..;2,BF5285F,efo,l.i,3.2.9.;1jk,PY3033QF,epo,l.h,2...;8,GE00709AF,epo,l.5,9.1.9.4;1,JY0033F,epo,l.9,...3;1,GT6040F,epx,b.7,3.4..2;4,BF2225F,epo,l.7,3.1.4.",
+"2,GT8992QF,epx,l.7,3.5.2.3;1,XY6853QF,epo,n.9,6.5..7;3,JY0022F,epo,l.9,...2;1,GT9001QF,epo,k.5,6.6.8.;1,GT8974QF,epo,n.7,13.13..13;1,XY6858QF,epo,b.9,4.9..5;1,XY6882QF,epo,k.5,5.-6.11.;1,EB19467F,epo,l.7,4.2.6.;1,GT9020AF,epo,l.5,11.8.11.;2,GT9043PF,epo,l.7,..4.1;1,JY0037PF,epo,l.k,2.1.1.2;1,JY0038PF,epo,l.9,.1.2.2;3,JY0025QF,epo,n.9,4.5..3;1,GT9045PF,epo,l.7,..2.3;1,GT9003F,epo,9.9,10.7.9.9;1,EB194621F,epo,l.5,2.2.4.1;1,GT9044PF,epo,l.9,5.6.9.4;1,XY6881F,epo,l.m,9.6.10.12;1,XY6884F,epo,l.9,4.10.5.3;1,GT9027F,epo,l.7,6.11.9.10;1,XY6895F,epx,l.9,2.1.3.2;1,XY689801QF,epo,l.m,2..2.;1,BF8132F,epo,l.7,4.23.5.6;3to,XY62739F,elo,l.5,5.7.2.10;l5m2,XY62531Q,dao,l.7,3.3.1.3",
+"5,EB19321Q,dax,3.a,.1..16;6,AF12460Q,dao,,...1;1,EB19514Q,dao,3.6,.1..12;1,ZX11347Q,dao,l.c,.2.4.;2,EB19421Q,dax,l.1,5.8.15.19;2,GE90938Q,dax,9.8,.10..;2,ICH2750Q,dao,3.a,...1;2,XY62587Q,dao,l.9,2.4.6.8;5,EB19484Q,dax,k.3,-1.2.8.;1,SH3006QT,dad,2.8,20.15..;2,EB19336Q,dax,3.c,.1..5;1,SH2566Q,dax,3.6,...1;1,AF12463Q,dao,l.g,..1.1;1,ICH3469Q,dax,3.8,.1..4;2,SH7728QT,dad,2.a,54.83.45.;1,AF12479Q,dax,3.6,...4;1,XY62729Q,dao,,...2;2,EB19520Q,dao,9.9,1..2.5;1,GE90947Q,dax,3.6,.1..;2,AF12467Q,dao,,...3;3,EB19571Q,dao,l.5,..15.;1,AF12537Q,dao,n.7,3..9.4;p4,ZX11322Q,djo,l.c,..11.;2,XY62693Q,djx,3.e,.1..;1,ICH3461Q,djx,3.e,.1..",
+"1,GT9006Q,djo,3.e,...8;1,WX0813Q,djx,b.7,11.11.9.9;1,GT9021Q,djo,3.a,...6;3,XY62735Q,djx,3.i,.1..1;rk,EB19363Q,dko,,...4;1,ICH3438Q,dko,l.i,..3.;7,EB19431Q,dkx,3.k,.2..10;2,AF12458Q,dko,b.7,3.1.1.;1,EB19517Q,dkx,3.e,.2..8;1,EB19477Q,dkx,3.e,.1..7;2,SH9028Q,dkx,3.g,.2..10;1,EB19542Q,dkx,3.h,.1..;2,EB19572Q,dkx,l.g,.2.12.;sp,ICH3435Q,dio,l.7,6.20.6.6;3,MS67795Q,dio,l.e,.1..;3,PY3036Q,dix,l.e,5.6.2.2;1,XY6870Q,dio,l.7,5.1.1.2;2,GT8990Q,dix,3.k,...9;1,GT8828Q,dio,l.k,1.6..2;2,XY6890Q,dix,l.7,7.34.10.5;1,AF11195Q,dio,l.5,7.16.5.5;2,ICH3474Q,dio,l.7,17.17.18.18;1,ICH3477Q,dio,l.7,10.10.11.9;1,GT9054Q,dio,l.7,6.6.11.10;py,EB19585QC,doo,l.5,5.8..",
+"1,SH818QC,doo,b.5,6.1..;rr,HSB701Q,deo,l.9,8.6.7.3;2,HSB706Q,dex,n.n,6.3..;5,XY62702Q,deo,l.i,.2..;2,ZX11340Q,deo,n.s,7.8.6.5;3,SH2503QT,ded,2.h,14.26.12.;1,GT9036Q,deo,3.q,...1;1,SH1919QT,ded,2.m,175.157.84.;1,XY62737Q,deo,n.b,12.6.9.10;3,SH802QT,ded,2.m,.2..;1,SH3626QT,ded,2.q,66.92.54.;sn,GT8968Q,dfx,3.i,.1..12;1,XY6905Q,dfo,l.h,2.1.1.1;1jl,GT8927Q,dpo,,...2;2,JY0016Q,dpo,,...13;4,PY3033Q,dpx,3.g,...17;2,XY6850Q,dpo,,...5;1,GT6038Q,dpo,,...2;1,GT8966Q,dpo,,...1;1,GT9019Q,dpo,n.h,...13;1,GT8979Q,dpo,l.9,3.7.3.3;1,SH1172Q,dpo,3.h,...9;2,JY0018Q,dpo,,...10;1,JY0028Q,dpo,,...4;1,BF5278Q,dpx,3.c,...2",
+"2,XY6851Q,dpo,,...4;6,GT9001Q,dpo,k.5,3.4.4.;2,SH9928QT,dpd,2.i,30.152.13.;1,SH9923QT,dpd,2.i,53.63.49.;2,SH972Q,dpx,3.a,.1..5;1,SH93217QT,dpd,2.m,59.91.41.;1,XY6882Q,dpo,k.5,.-1.2.;5,GT9035Q,dpx,l.5,6.4.5.2;1,BF5288Q,dpo,l.7,1.12.1.;1,BF5286Q,dpo,,...3;2,GT9050Q,dpo,l.7,2.1.3.2;1,XY6898Q,dpo,,...2;1,PY3038Q,dpo,,...12;1,GT9033Q,dpo,l.5,7.5.5.;2,SH3632QT,dpd,2.m,61.75.41.;3s7,ZX11334Q,dlo,3.e,...6;yp4d6,萬聖節KITTY四款貼紙,amo,,...-4;1,萬聖節 KITTY 防水編織袋,amo,,...-2;10oze,SHY2605QC,doo,l.6,..1.;4xt8g,ZX11370,aao,l.c,.3..;1,EB19538,aao,l.8,3.1.5.9;2,MS67807,aao,b.8,2.4.3.8;1,ZX11244,aao,n.6,3...1;1,ML21232,aax,3.4,...2;2,ICH3486,aao,9.e,.1..",
+"2,GE90956,aao,a.1,.1..;1,AF12516,aao,l.6,1...12;2,ZX11382,aao,3.c,...1;3,GE90959,aax,3.a,.2..;2,AF12497,aax,9.1,8.10.9.;1,XY62778,aax,b.5,8.6.8.;b,AF12559,aao,c.3,8.13.9.;3,EB19762,aax,l.5,..11.;g,XY62781,aao,l.5,.11..;1,MS67811,aao,9.5,6.5..;qf,XY62760,ajo,c.5,7.5.9.16;1,ICH3475,ajx,b.5,8.5.6.;3,AF12543,ajo,3.e,...;1,XY62780,ajo,n.5,.7.9.;2,EB18958,ajx,3.a,.1..;1,EB19743,ajx,3.a,.3..;2,XY6984,ajo,l.5,.9.1.15;rk,EB19593,ako,3.i,...2;2,XY62773,ako,b.7,8.5..;rq,EB19591,aio,l.c,.2..;1,ML11592,aio,m.7,4.8..;4,MS67812,aix,l.g,...7;rp,SH1827C,aox,3.e,.1..;1jg,BF2233,afo,b.5,3.2..;5,MS6782901,afo,b.5,.2..4",
+"1,ML11582,afo,a.9,..1.;1je,GT9052,apo,l.g,9.8..;1,GT9056,apx,b.5,3.9.2.3;1,BF2235,apo,9.c,1.-1..;1,XY6911,apo,l.7,8.6..;3,EB19757,apo,b.8,...1;1,EB16536,apo,l.5,2.2.1.;9,XY6936,apo,n.5,13.10.6.11;32q,MS67835,aho,l.1,...7;2,AF12605,aho,m.5,...8;2,ZX11430,aho,n.3,...2;rm,XY62763,alx,3.e,.1..;1,GT9047,alo,n.g,.2..;ckxl,ML21227A,bao,l.7,6.2..;1,EB19615A,bao,l.a,.6..;2,AF12576A,bao,l.6,.1..;3,AF12551A,bao,9.3,.11..;2,ICH3508A,bao,l.8,.1..1;2,GE90962A,bao,l.6,.4..;9,ICH3511A,bao,o.3,..2.;5,EB19729A,bao,l.8,...2;1,ICH3503A,bao,l.6,.1.1.;1,ICH3509A,bax,3.6,.1..;1,ZX11395A,bao,n.5,.17.2.;qz,ICH3479A,bjo,l.e,...1",
+"2,ICH3506A,bjo,o.c,.2..;1,XY62767A,bjx,l.c,..1.;1,XY6915A,bjo,m.c,.4..;3,ZX11396A,bjo,n.g,..3.;1,XY6921A,bjo,l.a,.1..;rm,EB19726A,bko,n.6,4.1..;1,EB19618A,bko,n.i,2..1.;1,GT9061A,bko,9.e,1...;ro,GE00712A,bio,l.e,..5.2;1,EB19616A,bio,l.g,.3..11;2,ICH3502A,bio,l.g,1.8..3;3,ICH3510A,bio,n.7,1...6;1,XY62807A,bio,l.7,8.9..;1jg,XY62766A,beo,l.k,..1.;rq,GT9060A,bfo,b.h,4.5..;1,ZX11386A,bfo,m.5,2..4.7;1ji,BF2232A,bpo,a.a,1...;2,GE00713A,bpo,o.1,4.1.4.;1,GE00715A,bpo,n.5,.4.2.;4,XY6922A,bpo,l.5,11..5.8;3up,ZX11394A,blo,n.a,4.2.3.;1v4p,MS67807F,eao,9.5,.4..;2,AF12562F,eao,l.a,.5.1.5;1,EB19538F,eao,9.8,.7..;4,AF12516F,eao,l.3,.14..",
+"3,ML11562F,eao,b.g,3..4.;2,GE90957F,eao,9.5,.6..;2,EB19687F,eax,l.5,.1..;1,EB19557QF,eao,a.e,...1;1,EB19924QF,eao,l.5,...1;9,XY62822QF,eao,l.7,4.1..;2,ICH3501QF,eao,l.5,7...10;6,ZX11378F,eao,l.7,.2..;1,ZX11376F,eao,9.h,...1;1,EB19782QF,eao,l.1,11...;3,ZX11420F,eao,n.1,2.3.4.;qp,XY62760F,ejo,l.5,10.9..8;2,ICH3475F,ejo,9.7,...6;1,XY62771QF,ejo,9.i,14.7.7.;1,ML11563F,ejo,n.7,11.3.12.;5,ZX11425QF,ejo,l.i,.1..;1,AF12543F,ejo,o.g,2..6.;rl,EB197791QF,eko,n.e,6.2.11.;rq,MS67798F,eio,n.7,.12..;2,ML11592F,eio,l.7,12.12..2;2,MS67812F,eio,n.9,.10..;1,MS67762F,eio,a.7,...9;1,AF12613F,eio,n.7,.2..;2b6,ZX11363QF,efo,a.q,...4;2,MS67815F,efo,l.5,.3..",
+"1,GE90972F,efo,m.c,.2..;1,EB19740F,efo,l.5,14.11..5;rn,AF12555F,eno,m.5,.2..;1,AF12556F,eno,l.5,.2..3;rs,GT9056F,epo,9.5,11.17.10.9;1,XY6911F,epo,l.7,.5..;1,GT9068QF,epo,9.5,8.6.12.6;4,XY6929F,epo,l.9,.2..;1,XY6930F,epo,l.7,.2..;2,JY0046F,epo,l.7,9.10.3.2;l9fc,SHY25226Q,dao,3.4,...8;1,XY62770Q,dax,a.8,10.8..1;2,XY62720Q,dao,9.5,6.9..5;3,AF12575Q,dao,,...7;1,EB19756Q,dax,3.8,.1..;4,GT9067Q,dao,3.6,...1;2,GE90960Q,dao,m.a,..3.;2,ICH3034Q,dao,b.5,6.10.2.6;3,ZX11390Q,dao,l.3,1.11..15;1,EB19696Q,dao,n.8,.2.2.1;4,SH188-1QT,dad,2.i,69.106.47.;6,XY62822Q,dao,c.g,7.8.3.4;5,ICH3518Q,dao,n.5,15.7.5.5;1,ZX11424Q,dao,l.5,3.3.2.;1,ZX11387Q,dao,l.5,...1",
+"1,ZX11401Q,dao,3.8,...1;1,EB19792Q,dao,3.8,...1;1,EB19936Q,dao,a.6,3.3..;qn,ICH3482Q,djo,9.5,19.11.15.;3,XY62721Q,djo,l.a,...1;1,GT9064Q,djo,a.c,..1.4;2,XY62771Q,djx,9.7,2.6..;1,ZX11391Q,djo,l.5,.15.15.12;1,EB19752Q,djo,m.5,7.6.8.5;1,XY62787Q,djo,n.g,14.9.12.1;1,SH2581QT,djd,2.m,..3.;2,ZX11425Q,djo,9.h,.1.2.;1,ZX11388Q,djo,m.g,.1..;rg,EB19697Q,dkx,a.i,1.3..;1,ICH3494Q,dko,3.g,...6;3,EB19779Q,dko,c.c,8.4.6.;1,XY62826Q,dko,9.g,4.1..;rm,XY62734Q,dio,9.c,.8..;1,AF12526Q,dio,l.e,6.9..;1,EB19766Q,dio,b.5,13..8.;5,ICH3512Q,dix,3.g,...1;1,XY62800Q,dio,c.5,..1.1;rp,EB19565QC,doo,m.a,1.2.1.;2,SHY2603QC,doo,l.5,..2.;3,XY814QC,doo,l.c,3.2.2.",
+"1,SHY2604QC,doo,l.1,3...;rj,SH766QT,ded,2.h,3...;1,SH3402QT,ded,2.h,116.122.69.;rp,GE90946Q,dfo,3.g,...3;1jk,GT9075Q,dpo,b.8,-1..3.3;1,GT9068Q,dpo,,...3;2,BF18101Q,dpo,n.g,...1;1,PY3039Q,dpo,9.1,.7.13.;1,GE00710Q,dpo,n.8,.2..4;1,GT9063Q,dpo,m.8,..2.2;4,PY3040Q,dpo,9.3,8..3.;1,XY6924Q,dpo,l.a,..5.;5,SH0192QT,dpd,2.k,25.41.12.;1,GT9072Q,dpo,b.5,.6.1.2;1,XY6893Q,dpo,l.h,...2;3uf,SH60037QT,dld,2.h,...;4xdt2,SRSSE26002-2,ago,,...1;j,JLPA26002,ago,,...1;4,SRSBI26005,agx,3.s,...1;e,SRSSM26002,ago,,...1;8gc,ML11585,aao,m.c,..2.;1,EB19787,aao,9.a,.1..;1,EB19788,aax,3.8,...1;1,EB19810,aax,l.a,1...;1,XY62808,aax,l.c,2.1..3",
+"1,EB19961,aao,9.c,.5..;5,EB19811,aao,l.a,3.1..;4,EB19959,aao,l.a,.5..;1,EB19960,aao,n.c,.3..;3,AF12618,aao,3.a,.1..;4,GE90969,aax,a.5,...7;9,MS67826,aao,3.c,.1..;4,MS67865,aao,m.c,1...;1,ML11545,aao,9.a,..5.;3,XY62828,aax,3.c,.2..;1,EB19889,aax,l.3,..5.;1,MS67858,aao,9.5,1..2.;3,EB19932,aao,b.8,.7..;2,MS67883,aao,l.3,..3.11;6,EB20034,aao,n.3,..3.;3,XY62928,aax,9.3,.14..;1,XY62834,aax,3.c,...1;3,GE90991,aax,3.8,...1;2,EB20045,aao,9.5,6...10;7,EB20061,aax,3.6,...;1,AF12738,aao,,...-1;g,GT-D9133,aao,,...1;4,SHY2613,aao,,...1;4,MS67900,aax,9.5,.1..;p9,MS67821,ajx,n.9,.1.11.2",
+"4,XY62839,ajo,9.7,15.33..;1,XY62908,ajo,l.5,.2..11;1,XY6947,ajo,l.7,10..3.7;1,ICH3536,ajo,3.a,.1..;1,ICH3553,ajo,,...1;2,XY62835,ajx,3.e,...1;rl,EB19990,ako,n.h,8.5.2.;4,EB20184,ako,n.7,10.10..2;3,EB20020,ako,,...1;rg,ICH3500,aio,l.7,5..7.;1,ICH3387,aio,n.h,.5.2.;1,MS67825,aix,l.5,1.1..1;1,ZX11417,aix,3.k,...-1;1,ML11555,aix,b.g,..2.;1,XY62811,aix,9.7,4.1.5.;1,MS67856,aio,l.7,..1.31;4,XY62837,aio,n.7,8.12.9.;2,MS67866,aio,n.5,4.2.5.;7,MS67832,aio,b.9,7.4.7.;3,GE90985,aio,n.k,.2..;1,XY62879,aix,3.o,...1;6,ML116993,aix,3.k,...1;1,ML116999,aio,n.h,.10..;7,XY62936,aix,3.h,.1..;qw,SHY6012C,aoo,3.8,...1",
+"1,SHY330C,aox,9.6,2.4.8.;1je,EB19784,afx,3.a,...-1;1,AF12588,afo,n.5,4.8.7.;2,MS67867,afx,a.5,1...6;1,ML11509,afo,n.5,7..6.;1,GT9105,afo,9.7,16.7.15.;1,XY62888,afx,n.7,.9..;4,JY0051,afo,n.9,4.1.6.;3,GT9118,afx,l.7,.7..;rf,MS67859,ano,l.g,3...;2,MS67875,ano,b.g,3..6.;4,XY62862,anx,3.e,...-1;rm,PY18038,apo,9.5,6.17.4.;2,GE00716,apo,,...1;7,PY18043,apo,l.5,1.1..;1,XY6939,apo,,...2;32u,PY18041,aho,l.5,...7;rs,EB17746,alx,l.5,17...10;2,EB20327,alx,3.a,.1..;1e5i,3610-1,aqx,3.h,.1..;1,IBSH26001,aqx,h.m,18.14..5;2,HHSH26003,aqo,h.k,1.5..9;1,MYSH26005,aqo,h.m,23.21..3;1,MYSH26006,aqx,7.k,1.1..2;1,2500-1,aqo,h.i,.3..4",
+"gz4,EB-20053K,cax,3.e,.1..;330,EB-20072QKC,coo,l.8,2.2..;b,SHY-26103CK,coo,n.a,2.4.3.;ampf,XY62776A,bao,9.6,3.1.1.;1,EB19786A,bao,l.8,.1..;2,XY62775A,bao,l.5,13..5.;1,ZX11398A,bao,n.a,.3..;1,XY62817A,bao,l.3,1.1.1.;1,EB19851A,bao,b.3,8.8.7.;8,ICH10230A,bao,b.a,8.4.3.;4,ZX11426A,bao,l.a,.1..;9,ML11539A,bao,n.5,11.6.5.;4,KC8801A,bao,n.e,.1..;6,ZX11439A,bao,n.a,.5..;2,AF12636A,bao,n.5,3.6.7.;4,XY62891A,bao,l.c,.1.4.;1,ICH3544A,bao,b.5,.5..;7,GT9137A,bax,l.8,.3..;a,EB20088A,bao,n.8,.1..;q4,ICH3514A,bjo,n.8,.4..;2,EB19831A,bjo,l.7,..9.17;1,ZX11410A,bjx,3.e,.1..;1,GT9079A,bjo,l.5,13.6.3.;2,ML11552A,bjo,n.9,9.6.13.;4,AF12637A,bjo,n.a,13.24.8.",
+"ri,ZX11402A,bko,n.7,15.7.8.;1,EB19768A,bko,b.h,.1.-1.;2,XY62812A,bko,c.g,4.2..;6,EB20009A,bko,n.h,4.2.5.;2,ZX11440A,bko,l.5,..4.;1,XY62892A,bkx,3.e,.1..;1,XY62897A,bko,n.5,6.3..;1,XY62906A,bko,n.a,14.13.5.;7,EB20207A,bko,n.h,6...;r8,ICH3529A,bio,l.5,2...;8,EB20066A,bio,3.m,.1..;ri,SH0105AC,boo,l.7,.3..;1,SHY0102AC,boo,l.5,2.5..;2,SHY1110AC,boo,l.5,2.3..;1,CZS104AC,boo,l.1,.3..;1,SHY1108AC,boo,l.5,3.6..;1jf,ZX11403A,bfo,l.h,8...;rs,ZX11413A,bno,n.k,15.11.9.;ru,PY3044A,bpo,o.5,1..2.;1,GT9076A,bpo,n.5,8.3..;1,XY6938A,bpo,n.5,4..7.;1,XY6940A,bpo,b.c,3..6.;1,GT9085A,bpo,l.5,.1..;1,XY6943A,bpo,n.e,.3..;2,GE00717A,bpo,l.3,7.5.6.",
+"3v1,ICH3560A,blo,3.a,.1..;1v4a,EB19946QF,eao,l.c,1...;1,EB19610QF,eao,n.5,11.3..;1,ZX11375QF,eao,l.5,16.7.8.;2,XY62748QF,eao,9.7,..1.;4,ML11593F,eao,a.c,1...;2,EB19811F,eao,b.a,.2.3.;1,EB19787F,eao,n.a,3.6.8.;2,EB19810F,eao,n.a,..1.;5,EB19961F,eao,l.e,.3.1.;1,XY62808F,eao,l.e,..1.;1,EB19619QF,eao,l.5,.17..;3,AF12503F,eao,a.5,1..1.;5,EB19801QF,eax,o.8,.1.1.;a,XY62829F,eax,3.a,.1..;h,GE91003F,eax,9.5,.2..;5,ZX11494F,eao,l.5,.4..;q6,MS6782902F,ejo,n.3,14.6.14.;1,MS67821F,ejo,m.m,1..2.;2,ZX11429AF,ejo,b.9,1...;2,XY62839F,ejo,l.7,8.8..;4,XY62894QF,ejo,l.7,5...;ri,XY62743QF,eko,l.q,1.3..;1,EB19608QF,eko,l.5,.4..;1,XY62755F,eko,n.k,2.1..",
+"1,XY62818QF,eko,n.b,2.1.4.;3,EB19976F,eko,n.5,9..2.;9,GE90998F,eko,l.7,7.11..;1,EB19697QF,eko,3.k,.1..;7,ZX11495F,eko,n.7,2.1..;r6,ICH352301QF,eio,l.7,..1.;3,MS67856F,eio,l.7,...1;1,PY18045F,eio,n.k,...3;1,MS6783701F,eio,l.7,..9.;3,ML11557F,eio,9.7,..1.;5,MS67613F,eio,l.7,..1.;1,ZX11435F,eio,l.7,..1.;3,MS67901F,eio,l.7,.2..;2au,MS6782901F,efo,n.e,1...;1,AF12588F,efo,a.7,7.2.10.;rq,ZX11445F,eno,l.7,.1..;rw,GT9082F,epo,l.5,14.7..;2,GT9085AF,epo,l.5,11.9.9.;1,XY6939F,epo,n.5,1.2.3.;l9fe,EB19781Q,dao,,...-1;1,EB19780Q,dao,l.1,.2..2;2,GE90965Q,dao,l.3,...8;7,ZX11375Q,dao,l.5,14.24.9.;9,XY62786Q,dao,,...1;3,ZX11418Q,dao,3.c,...1",
+"9,EB20002Q,dao,n.3,...1;3,GE90979Q,dao,,...1;1,XY62848Q,dax,3.6,...2;3,GE90978Q,dao,l.a,..4.;1,ZX11456Q,dax,9.5,5.4.5.9;2,AF12631Q,dao,,...1;3,XY62849Q,dao,b.a,1.7.1.;2,ICH3540Q,dao,n.a,1.2..10;6,ZX11461Q,dao,n.5,3.4..;8,XY62911Q,dax,9.a,.2..;3,SH9012QT,dad,2.e,1.4.1.;1,SH332QT,dad,2.c,-1.7.11.;2,SH2155QT,dad,2.i,.1.1.;8,XY62929Q,dax,3.6,...21;5,SHY1099Q,dax,3.3,...7;1,EB20134Q,dao,,...1;1,EB20131Q,dao,,...-1;1,SHY9527Q,dax,3.4,...11;5,ZX-11478Q,dao,,...1;4,XY-62916Q,dao,n.e,...1;p9,XY62791Q,djo,3.e,...1;4,EB17960Q,djo,l.7,.2..;2,ICH3537Q,djo,n.e,8.6.7.;6,SH831QT,djd,2.i,.1..;1,XY62917Q,djx,3.e,.2..",
+"rf,XY62745Q,dko,n.k,8.8.11.;2,EB19783Q,dko,3.g,...3;2,XY62818Q,dko,c.9,14.7.13.;1,ICH3520Q,dkx,3.a,.1..;1,XY62790Q,dkx,3.g,...1;3,ML11525Q,dko,3.a,...-1;2,EB19999Q,dkx,3.a,...3;5,SH012QT,dkd,2.o,11.21.11.;1,SH1660QT,dkd,2.h,14.14.10.;1,SH1680QT,dkd,2.s,33.32.19.;1,EB20142Q,dko,,...4;1,EB20063Q,dko,3.h,...1;2,XY62913Q,dko,,...8;r5,XY62813Q,dio,l.5,..1.4;1,GE90963Q,dio,l.e,1...;1,ICH3535Q,dix,b.9,.10.1.;2,JY0049Q,dio,,...1;2,XY62793Q,dix,3.i,...1;4,XY62841Q,dio,l.7,.1..;9,ZX11469Q,dix,3.h,.1..;1,SHY83205Q,dio,3.e,...1;1,ICH3549Q,dio,3.h,.1..;1,GT9120Q,dix,l.7,15.4.5.;r7,SHY2601QC,doo,n.3,2...1;1,SHY0326QC,doo,,...12",
+"2,SHY0414QC,doo,,...1;s0,SHY25638Q,deo,,...1;1,SH789QT,ded,2.k,.2.1.;rf,GT8759Q,dfo,l.7,.2..;3,XY62858Q,dfo,l.7,1.7..;2,SH876QT,dfd,2.s,.8..;1jf,YC6062Q,dpx,n.5,9.6.2.5;3,JY0042Q,dpo,n.3,2...4;1,GT9080Q,dpx,3.c,.1..1;4,PY3054Q,dpo,l.1,12.11.4.10;1,SH2507QT,dpd,2.e,85.115.78.;1,BF2237Q,dpo,l.3,.5..;3,PY3056Q,dpx,3.8,...1;3uk,GT9084Q,dlo,l.5,..8.5;2,ICH3556Q,dlo,l.5,.9..15;4xmad,ZX11501,aax,3.6,.1..;i,XY62944,aax,3.a,.3..;4,EB20478,aax,3.5,...8;2,XY62989,aax,3.3,.1..;1,SHY1913,aax,3.3,.2..1;1,GT9171,aao,,...9;4,MS67909,aax,3.c,.1..;1,EB15972,aax,b.3,.1..;5,EB20336,aao,,...5;2,XY62873,aax,3.8,.1..",
+"4,XY63026,aax,3.a,.1..11;1,ZX11529,aao,,...6;1,XY63004,aao,,...7;2,ML116983,aao,,...7;1,AF12838,aao,,...10;1,MS67926,aao,,...3;3,XY63047,aao,,...12;1,GE-91026,aao,,...8;1,EB-20592,aao,,...1;2,XY63046,aax,3.c,.1..7;1,SH88049T,aad,2.a,18.23.20.;1,SH188T,aad,2.a,50.64.65.;1,SH2663T,aad,2.i,115.132.89.;q9,ZX11503,ajx,3.a,.1..;1,AF12747,ajx,9.c,.2..;2,EB20319,ajx,3.g,.1..;3,GE91018,ajo,,...5;2,XY-63024,ajo,,...5;1,SH8016T,ajd,2.g,21.7.24.;rg,ZX11492,akx,b.e,8.7.5.2;3,AF12746,ako,,...4;3,ICH3580,akx,3.g,...2;1,ICH3590,ako,,...2;5,EB20341,ako,,...2;2,FS260626,ako,,...5",
+"1,SH2633T,akd,2.k,3.9.2.;1,SH6555T,akd,2.k,..2.;re,MS67908,aix,3.h,.1..;1,ML116896,aix,3.h,.1..;1,ML116893,aio,l.h,15.17.15.12;5,MS67896,aix,3.h,.2..;4,XY62955,aix,3.h,.1..;1,ICH3578,aix,b.g,.1..;1,ICH3579,aio,,...3;4,MS67912,aix,3.k,.1..;1,AF12813,aio,,...5;2,ICH3581,aix,b.h,.1..;2,ML116789,aio,,...6;3,PY18063,aix,3.k,.1..7;1,MS67922,aix,3.g,.1..;1,MS67931,aio,,...7;2,EB20398,aio,,...2;2,MS67935,aix,3.k,...7;1,MS67932,aio,,...6;qv,AF12905C,aoo,,...6;2,GT-9223C,aoo,,...2;1,SHY-264110C,aoo,,...4;j,SH-264107C,aoo,,...5;1,SH-264103C,aoo,,...4;1,SH-264109C,aoo,,...6",
+"r3,GT9174,aeo,,...20;1,XY63008,aeo,,...7;2,ZX11546,aeo,,...4;rp,EB20230,afx,3.c,.1..;2,EB20253,afx,3.e,.1..2;1,GT9190,afo,,...1;1,GE91023,afo,,...1;1,MS-67930,afo,,...10;ro,AF12930,ano,,...-1;rr,GT9158,apx,3.c,.2..;1,BF2239,apx,3.c,...3;1,GT-9209,apo,,...3;1,GT-9210,apo,,...5;1,GT-9214,apo,,...3;2,JY-0064,apo,,...4;1,XY-6961,apo,,...3;1,XY6968,apo,,...6;1,SH1602T,apd,2.e,204.250.149.;1,SH2651T,apd,2.8,104.168.85.;1,SH2660T,apd,2.6,66.114.59.;1,SH2327T,apd,2.g,47.77.62.;f,JY0070,apo,,...12;1,GT-9216,apo,,...1;3u6,GT9170,alo,,...9;1,ICH3587,alo,,...7",
+"2,ZX11540,alo,,...5;1e5f,091-1,aqo,,...9;1,301-2,aqo,,...10;b6s6,XY62981A,bax,3.a,.1..;9,EB20321A,bax,3.a,.2..;1,SRS004A,bax,b.c,.2..;5,EB20387A,bax,3.6,.1..;1,EB20388A,bax,b.c,.-1..;e,EB20411A,bax,3.8,.1..;1ik,ZX11520A,bkx,3.a,.1..;b,EB20441A,bkx,3.k,.1..;rg,EB20288A,bix,3.g,.2..;1,XY63018A,bix,b.h,.1..;1,GT9172A,bix,3.e,.1..;2be,XY63007A,bfx,3.k,.1..;1jh,GT9196A,bpx,3.c,.1..;1yzp,GE90958AF,eao,n.a,..6.;2,ZX11502F,eax,b.g,.1..;2,EB2023401F,eax,l.a,.1..;b,ICH3598F,eax,3.8,.1..;1,GE90976F,eax,3.c,.1..;1,AF12899F,eax,3.c,.1..;r9,XY62799AF,ejx,3.h,.1..;rq,MS67919F,ekx,b.h,.3.18.;1,MS67920F,ekx,9.g,.2..",
+"8,FS260501F,eko,l.e,...18;rj,MS67905F,eix,3.m,.1..;1,MS67907F,eix,l.i,.16..;2ba,EB20253F,efx,3.g,.1..;5ef,XY62946F,elx,3.e,.1..;l5kt,XY62964Q,dax,3.3,.3..13;1,AF12759Q,dax,3.8,.1..1;1,AF12769Q,dao,,...15;1,XY62974Q,dax,3.5,.1..6;1,EB20268Q,dax,3.3,.1..;2,GE91009Q,dax,3.8,.1..;1,AF12770Q,dao,,...8;1,EB20267Q,dao,,...26;1,EB20260Q,dao,,...17;1,ZX11513Q,dax,3.5,.1..4;1,ZX11512Q,dax,3.a,...7;3,GT9181Q,dax,9.5,.1..;1,EB20302Q,dax,b.8,.1..;3,SH165QT,dad,2.e,34.57.27.;1,SH1376QT,dad,2.8,50.101.56.;1,SH1389QT,dad,2.8,64.101.58.;1,ZX11527Q,dax,3.6,.1..;3,SH2901QT,dad,2.8,9.10.9.;1,SH2620QT,dad,2.e,51.99.37.;1,EB20287Q,dao,,...4",
+"1,SH2612QT,dad,2.a,32.58.53.;1,SH3050QT,dad,2.e,1.4.1.;2,AF12831Q,dao,,...11;2,EB20372Q,dax,3.8,.2..;1,XY63006Q,dao,,...3;1,AF12848Q,dao,,...7;4,ZX11535Q,dao,,...9;1,AF12853Q,dao,,...17;1,SHY2632Q,dao,,...5;1,EB20393Q,dax,3.e,...17;2,GT9207Q,dao,,...8;1,GE91025Q,dax,3.a,...15;1,EB20440Q,dao,,...12;1,ML116988Q,dax,3.g,.1..5;1,EB20432Q,dao,,...11;1,EB20461Q,dao,,...7;1,AF12877Q,dao,,...10;1,ZX11543Q,dao,,...9;1,AF12870Q,dao,,...8;1,SHY2653Q,dao,,...14;q8,ZX11508Q,djo,n.a,12.15.17.2;1,SHY9026Q,djo,,...6;4,ZX11518Q,djx,3.c,.1..2;2,FS260529Q,djo,,...1;1,GT9197Q,djx,3.e,.2..",
+"1,EB20286Q,djo,,...24;1,GE90919Q,djx,3.c,.1..6;1,GT9199Q,djo,,...10;1,EB20394Q,djo,,...16;1,ML116987Q,djo,,...3;1,SHY99019Q,djo,,...15;rm,SHY8722Q,dkx,3.h,...6;1,ICH3570Q,dko,,...2;2,FS260507Q,dko,n.g,...1;2,SH2618QT,dkd,2.m,1.2.1.;1,SH911QT,dkd,2.h,...;2,ICH3583Q,dko,,...6;2,SH65011QT,dkd,2.g,...;1,EB20460Q,dko,,...16;1,EB20410Q,dko,,...6;1,FS260615Q,dko,,...10;1,GT9219Q,dko,,...15;r6,ICH3573Q,dix,b.g,.1..;3,ICH3571Q,dio,,...6;7,GE91013Q,dix,3.g,.1..1;2,GT9203Q,dio,,...13;1,JY0066Q,dio,,...4;1,XY63025Q,dio,,...25;1j6,SHY689Q,deo,,...4;1,EB20285Q,dex,3.g,...15",
+"1,GT9198Q,deo,,...7;1,ICH3588Q,deo,,...11;1,GT9218Q,deo,,...10;rq,XY62983Q,dfx,3.e,.2..4;1,GT9191Q,dfo,,...1;1,XY62968Q,dfo,,...7;1,EB20462Q,dfo,,...2;1,BF5296Q,dfo,,...19;1jg,GT9162Q,dpx,b.c,.1..;1,SH5801QT,dpd,2.g,239.337.197.;3,ZA26006Q,dpo,,...4;1,GT9195Q,dpo,,...9;2,BF5294Q,dpo,,...17;1,SHY2562Q,dpx,3.3,.2..1;1,JY0061Q,dpo,,...5;1,JY0065Q,dpo,,...12;2,XY6962Q,dpo,,...1;3uh,ICH3589Q,dlo,,...8;1,GT9208Q,dlo,,...6;1,ZX11542Q,dlo,,...14;4xmah,XY63023,aao,,...14;1,PY18065,aao,,...6;1,ZX11564,aao,,...2;1,XY63068,aao,,...8;3,MS67911,aao,,...1",
+"a,MS67955,aao,,...7;1,XY63058,aao,,...12;1,MS67956,aao,,...14;1,XY63099,aao,,...9;3,GT9262,aao,,...12;2,EB20110,aao,,...6;1,EB20108,aao,,...16;1,GT9263,aao,,...9;1,EB20578,aao,,...18;3,EB20109,aao,,...25;g,SH2576T,aad,2.g,38.81.50.;1,SH6753T,aad,2.c,43.57.24.;qe,GT9237,ajo,,...9;1,SHY99040,ajo,,...6;1,GT9287,ajo,,...11;1,GT9239,ajo,,...6;2,XY63110,ajo,,...11;1,AF12917,ajo,,...10;2,SH1971T,ajd,2.k,14.7.5.;rk,FS260819,ako,,...10;1,ICH3605,ako,,...10;1,EB20612,ako,,...10;1,AF12918,ako,,...11;3,SH9966T,akd,2.h,4.10.9.;1,SH1956T,akd,2.k,14.25.19.",
+"rx,EB20474,aio,,...2;2,BF5295,aio,,...4;2,ML116953,aio,,...13;1,MS67937,aio,,...9;1,EB20581,aio,,...7;1j5,XY63098,aeo,,...6;1,ML116909,aeo,,...11;2,SH0918T,aed,2.o,48.61.46.;rm,EB20486,afo,,...5;1,SHY16915,afo,,...5;1,SHY2688,afo,,...8;2,SH356T,afd,2.q,43.63.41.;1ji,BF5270,apo,,...9;1,XY6967,apo,,...14;2,XY6979,apo,,...3;1,SHY2608,apo,,...4;8,SHY3503,apo,,...8;1,GT9233,apx,3.c,.1..6;1,BF2241,apo,,...3;1,BF2247,apo,,...10;2,SHY8608,apo,,...5;1,BF5300,apo,,...8;1,EB20475,apo,,...6;1,SHY502,apo,,...5;1,SHY18216,apo,,...12",
+"1,JY0080,apo,,...9;1,XY6847,apo,,...10;3,BF8608,apo,,...8;x,SH6036T,apd,2.i,30.41.23.;1,SH6005T,apd,2.i,18.18.24.;1,SH506T,apd,2.m,35.49.30.;3t5,ZX11568,alo,,...1;1,ZX11541,alo,,...4;1,GT9205,alo,,...9;1,ML116908,alo,,...11;1e5h,JISH26007,aqo,,...29;1,SMQSH26008,aqo,,...12;1,GMCSH26009,aqo,,...7;1,DUISH26010,aqx,3.s,...2;1,CSHSH26011,aqo,,...7;ass,兔瓏便利貼,cmo,,...5;ygqo,AF12873Q,dao,,...5;1,ML116968Q,dao,,...2;1,XY63055Q,dao,,...19;1,EB20559Q,dao,,...10;2,EB20560Q,dao,,...11;1,XY63061Q,dao,,...3;1,XY63054Q,dao,,...12;3,XY-63064Q,dao,,...3;2,EB-20673Q,dao,,...15",
+"1,EB-20589Q,dao,,...10;1,XY-63087Q,dao,,...11;1,ZX11567Q,dao,,...16;1,EB20606Q,dao,,...17;1,AF12957Q,dao,,...17;rb,XY63071Q,djo,,...12;1,XY63035Q,djo,,...12;1,EB20565Q,djo,,...7;1,HSB6718Q,djo,,...9;1,ICH3606Q,djo,,...5;1,EB20607Q,djo,,...11;1,ICH3608Q,djo,,...13;rm,EB20563Q,dko,,...7;1,ICH3603Q,dko,,...11;1,FS-260730Q,dko,,...11;1,XY63076Q,dko,,...15;1,EB20608Q,dko,,...11;1,EB20264Q,dko,,...11;1,EB20666Q,dko,,...16;ro,ICH3596Q,dio,,...5;1,ML116957Q,dio,,...13;1,ZX11571Q,dio,,...12;1,GT9294Q,dio,,...9;rn,SHY-2609QC,doo,,...7;1,GT-9248QC,doo,,...1",
+"1,SHY-3003QC,doo,,...8;1,CZS-622QC,doo,,...2;1,SH-3001QC,doo,,...1;1,SH-3005QC,doo,,...3;1,SH-3009QC,doo,,...3;1,SH-3007QC,doo,,...2;1,SH-0806QC,doo,,...3;rk,ICH2780Q,deo,,...9;1,EB20564Q,deo,,...9;1,HSB6717Q,deo,,...5;1,XY63078Q,deo,,...8;1,XY-63073Q,deo,,...7;1,SHY1128Q,deo,,...12;2,XY63077Q,deo,,...10;rl,PY3070Q,dfo,,...7;1jl,WX0629Q,dpo,,...2;1,WX0630Q,dpo,,...7;2,XY6957Q,dpo,,...4;1,JY0077Q,dpo,,...16;1,GE00721Q,dpo,,...15;1,GT9236Q,dpo,,...14;2,JY0085Q,dpo,,...9;1,ZA26010Q,dpo,,...1;1,GT-9242Q,dpo,,...4;1,JY-0083Q,dpo,,...10",
+"1,GT-9244Q,dpo,,...14;1,XY-6981Q,dpo,,...10;2,JY0096Q,dpo,,...13;1,XY6974Q,dpo,,...11;1,GT9265Q,dpo,,...9;1,ZA26012Q,dpo,,...9;1,ZA26022Q,dpo,,...15;6,SHY7729Q,dpo,,...8;3u6,ICH3595Q,dlo,,...16"
+],"changes":[["2026/12/04",0,"2210132107","","49折 / P0000685",0],["2026/12/04",1,"2210132107","","49折 / P0000685",0],["2026/12/04",1,"2431821021","65折 / P0000791","49折 / P0000680",1],["2026/12/04",1,"2540121059","65折 / P0000791","49折 / P0000680",1],["2026/12/04",1,"2540121092","65折 / P0000791","49折 / P0000680",1],["2026/12/04",1,"2540129013","65折 / P0000791","49折 / P0000680",1],["2026/12/04",1,"2540129017","65折 / P0000791","49折 / P0000680",1],["2026/12/04",1,"2541821095","65折 / P0000791","49折 / P0000680",1],["2026/12/04",1,"2541829090","65折 / P0000791","49折 / P0000680",1],["2026/12/04",2,"2210132107","","49折 / P0000685",0],["2026/12/04",3,"2210132107","","49折 / P0000685",0]],"truncated":false,"t2":[[["單一價199",269,23,63],["單一價299",82,2,3],["3折",3085,41,129],["49折",6075,437,4493],["65折",835,129,795]],[["單一價199",269,28,77],["單一價299",82,6,20],["3折",3067,112,320],["49折",7207,818,6647],["65折",564,94,510]],[["單一價199",269,17,42],["單一價299",82,2,5],["3折",3085,27,152],["49折",6075,496,4190],["65折",835,115,708]],[["3折",3436,67,219],["49折",6075,588,2693],["65折",835,70,323]]],"neg":[20,10,12,18],"spconf":[],"defcover":"涵蓋 2026/09/28 至 2026/12/01 的調撥（之前調入的瑕疵品無法辨識）","spov":[["2340115009",299,"孟竺 2026/12/04 確認"],["2441822010",199,"孟竺 2026/12/04 確認"],["2340115010",299,"孟竺 2026/12/04 確認"],["2441824005",199,"孟竺 2026/12/04 確認"]],"lp":"xepyus.ly;1ilq7g.j6;4xq59.x2;5ygp8.ge;10lvn.dm;1bmjrn.ly;aw6tq.ge;f2g9.oq;letj.ge;1bmmup.dm;1jj.j6;4xwc3.ly;5y3jo.j6;1v4t.1g8;b93b.u0;24dw.j6;le27.ly;rr.ws;1jj.oq;4xpds.zu;4n2.ge;1o66.1ao;4.1g8;6.17w;5.12c;dbxf.oq;ro.oq;ru.u0;7.ly;9.j6;rc.oq;3v8.oq;3.oq;l9f9.ge;c.ly;b.j6;1ip.ri;e.ly;4nh.oq;14nls5.ri;czlz.ly;2bbe.j6;5iten.au;cd3.au;1.au;2m.dm;p4.j6;ra.j6;t2.oq;2a7.ri;10cnn.j6;4xvj4.j6;1k2.ri;1.ri;1j4.ri;2bb.j6;h.u0;1i05.1dg;1.1ao;1.1g8;1.1ls;b6ro.j6;256q.ly;r2.j6;3.ly;2.oq;rk.ly;rx.ri;1.u0;2.oq;1.u0;3.ri;7.u0;3.u0;3ul.ly;l9f6.au;m.j6;rd.j6;rl.ri;ry.ri;rm.5a;338.ge;4xq59.j6;1.ge;3uv.zk;2b6.oq;4.ly;b.oq;3.oq;1i04.12c;dby1.ri;1j7.oq;rx.u0;2.ri;2.oq;7pj.ly;l5kq.ly;2.j6;v.ge;4.oq;qw.j6;rx.ri;rh.oq;1.oq;1jl.zk;2bi.ly;9.j6;d.oq;14ne2n.au;ccx.j6;1ja.ri;10e6t.dm;p.ge;65i.ge;4xhns.ge;8hb.au;1lh.ly;1j7.82;64m.ly;1080q.ly;4xut6.dm;r.j6;f.dm;4.ge;4.j6;1ib.ws;29t.154;rr.ly;rs.j6;ru.ge;a.154;109jp.ly;i.ge;2.ri;8.ge;qy.oq;3.oq;3.oq;5.ly;1.ly;rn.ri;2ba.154;2bf.ly;7.oq;4xq6m.ri;2.dm;f.dm;k.ge;p9.ly;rr.oq;2b6.zk;rt.ri;1jk.j6;1.oq;1.ri;2.oq;1.ws;5.oq;3.ly;3.ri;1.ly;6.zk;p.ws;3tk.ly;1e5l.1g8;yrl2.j6;6.j6;1.dm;7.j6;a.ly;1.dm;2.ge;3.dm;1.u0;5.dm;pc.oq;2.j6;3.ws;rk.j6;8.zk;3.oq;1.oq;2.ri;t1.zk;1ib.17w;st.ws;1jm.u0;2.oq;4.ri;2.oq;1.ly;1.ri;3.u0;2.ri;1.oq;1.ly;2.zk;b.j6;9.oq;3.ri;1.j6;3sa.oq;14nml6.au;7.ly;1ja.ws;10e6o.au;6.au;5.dm;q.ge;1.ge;1ii.ri;rx.ri;2b5.ri;1jl.j6;4xhny.154;j.ri;4.1ao;e.oq;8ge.ge;1i.ly;3.ge;q.j6;4.8b;pl.ly;2.oq;rs.ge;s3.154;6.zk;r4.ge;331.ly;8.j6;109ka.dm;3.ly;c.ly;1.dm;6.8b;x.dm;5.8b;1.j6;2.au;5.ri;pd.oq;ru.ri;4.ri;5.j6;8.j6;1.u0;2.j6;r9.ly;2.ws;e.oq;ra.8b;2.8b;s0.oq;2b4.ly;9.ge;4xq5l.b3;3.8b;1.ly;a.ly;6.j6;1.ly;1.ge;2.j6;1.8b;1.ri;3.j6;1.j6;1.ly;2.ly;qi.ly;2.oq;rk.ws;3.ri;1.oq;5.u0;2.u0;rt.zk;5.u0;4.ri;3.zk;2.ri;2.ri;2.zk;1.u0;qv.45;2.154;1.au;j.dm;1.oq;1.ly;r3.17w;1.1dg;2.ri;rr.oq;1.oq;1.ly;1.ri;1jg.ly;1.u0;1.1dg;1.154;2.zk;1.zk;1.ri;j.ly;1.1ao;3u6.oq;1.ly;2.j6;1e5f.1dg;1.1g8;yrjo.8b;1.ge;1.j6;1.b3;4.dm;1.dm;1.j6;1.b3;1.j6;f.ge;4.dm;3.j6;1.j6;4.ly;1.dm;1.au;1.oq;2.oq;1.j6;1.dm;1.ri;1.j6;1.ge;1.j6;1.oq;1.ge;1.au;q9.j6;4.ly;2.ws;2.ly;1.ly;1.ly;1.ly;1.j6;1.ly;rm.u0;1.j6;7.j6;3.oq;1.u0;1.u0;1.ly;r9.ri;7.ri;2.oq;1.j6;1.ri;1j6.oq;1.ri;1.12c;1.oq;1.u0;rq.oq;1.oq;1.u0;1.zk;1.ri;1jk.ly;1.ly;2.ge;1.8b;1.oq;1.oq;2.ly;3uh.j6;1.oq;1.oq;4xmah.ly;1.j6;1.ly;1.ly;3.oq;a.oq;1.ge;1.j6;1.ly;3.ge;2.j6;1.j6;1.ly;1.j6;3.j6;qv.oq;1.ly;1.j6;1.ly;2.oq;1.ly;rm.u0;1.oq;1.ly;1.u0;s1.ws;2.ri;2.ly;1.zk;1.ri;1j5.1ao;1.ri;ro.ly;1.ly;1.ge;1jk.zk;1.oq;2.ri;1.ri;8.ge;1.ly;1.oq;1.b3;2.j6;1.ri;1.u0;1.j6;1.ly;1.j6;1.ri;3.u0;3u4.ly;1.ly;1.oq;1.ly;1e5h.12c;1.17w;1.17w;1.1ao;1.1g8;ass.0;ygqo.j6;1.oq;1.ge;1.ge;2.ge;1.ly;1.j6;3.oq;2.j6;1.u0;1.ly;1.ly;1.j6;1.j6;rb.j6;1.oq;1.oq;1.ly;1.ly;1.u0;1.ly;rm.zk;1.ri;1.12c;1.j6;1.u0;1.u0;1.ri;ro.ri;1.ri;1.u0;1.12c;rn.oq;1.ge;1.dm;1.au;1.dm;1.j6;1.dm;1.ge;1.ge;rk.zk;1.ws;1.12c;1.154;1.1j0;1.oq;2.1ao;rl.ri;1jl.ri;1.ly;2.ri;1.ly;1.j6;1.u0;2.j6;1.ly;1.154;1.ws;1.12c;1.zk;2.zk;1.u0;1.ri;1.ri;1.oq;6.ly;3u6.ly","miss":[],"missWhy":[],"webrows":[],"websum":[],"webnum":{}};
+const A = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const TYPES = ["新增", "調整", "移除"];
+const BUCKETS = ["單一價199", "單一價299", "3折", "49折", "65折", "79折"];
+const CLASSES = ["獨賣款", "樣衣", "瑕疵品", "出清品"];
+const SEASONS = ["春夏款", "秋冬款", "不分季"];
+// 季別：商品編號第三碼 1、2＝春夏款，3、4＝秋冬款，0＝不分季
+const seasonOf = code => code[2] === "1" || code[2] === "2" ? "春夏款" : code[2] === "3" || code[2] === "4" ? "秋冬款" : "不分季";
+const pct1 = (a, b) => {
+  if (!b) return "—";
+  const p = a / b * 100;
+  return a > 0 && p < 0.05 ? "<0.1%" : p.toFixed(1) + "%";
+};
+const sub = t => h("strong", {}, t);
+const BUCKET_COLOR = {"單一價199":"#8e6bbf","單一價299":"#d6578f","3折":"#d9534f","49折":"#e0962b","65折":"#4f86c6","79折":"#2fa597"};
+const CLASS_COLOR = {"獨賣款":"#5a9a3c","樣衣":"#3b93b8","瑕疵品":"#a8571f","出清品":"#8a8172"};
+
+// ---------- 解碼（與 Page 相同的內嵌編碼） ----------
+const items = [], sitems = [], lpMap = new Map();
+(function () {
+  let n = 0;
+  for (const line of D.stock) for (const rec of line.split(";")) {
+    const [d, style, bct, pp, qs] = rec.split(",");
+    n += parseInt(d, 36);
+    const code = String(n);
+    sitems.push({ code, style, brand: bct[0] === "_" ? "" : D.brands[A.indexOf(bct[0])], cat: bct[1] === "_" ? "" : D.cats[A.indexOf(bct[1])], t: bct[2], q: qs.split(".").map(x => x ? Number(x) : 0) });
+    if (pp) {
+      const [pa, pr] = pp.split(".");
+      const m = D.pats[parseInt(pa, 36)], mem = [];
+      for (let i = 0; i + 1 < m.length; i += 2) { const vi = m[i + 1]; mem.push({ pi: A.indexOf(m[i]), v: vi === "_" ? null : D.vals[A.indexOf(vi)] }); }
+      items.push({ code, price: pr ? D.prices[parseInt(pr, 36)] : null, mem });
+    }
+  }
+  n = 0;
+  if (D.lp) for (const x of D.lp.split(";")) { const [d, p] = x.split("."); n += parseInt(d, 36); lpMap.set(String(n), parseInt(p, 36)); }
+})();
+const byCode = new Map(items.map(i => [i.code, i]));
+const sByCode = new Map(sitems.map(s => [s.code, s]));
+const allCodes = sitems.map(s => s.code).sort();
+
+function evalAt(it, si) {
+  if (!it) return null;
+  const app = it.mem.filter(m => D.promos[m.pi][4].includes(si));
+  const ord = h => { const o = D.promos[h.pi][2]; return o === null ? 99999 : o; };
+  const off = app.filter(m => D.promos[m.pi][6] === 1);
+  const live = app.filter(m => D.promos[m.pi][6] !== 1);
+  if (!live.length) return null;
+  const rng = live.filter(m => D.promos[m.pi][3] === 0).sort((a, b) => ord(a) - ord(b));
+  const prc = live.filter(m => D.promos[m.pi][3] === 1);
+  return { win: rng.length ? rng[0] : null, others: rng.slice(1), off, sp: prc.length ? prc[0] : null,
+           tie: rng.length > 1 && ord(rng[0]) === ord(rng[1]) && rng[0].v !== rng[1].v };
+}
+const zhe = v => v % 10 === 0 ? (v / 10) + "折" : v + "折";
+const fmt = s => s.replace(/(\d+)折/g, (_m, n) => zhe(Number(n)));
+const bucketOf = e => !e ? "" : e.win ? zhe(e.win.v ?? 100) : e.sp ? (e.sp.v === null ? "單一價" : "單一價" + e.sp.v) : "";
+const bucketRank = b => { const i = BUCKETS.indexOf(b); return i < 0 ? 50 : i; };
+const storeLabel = si => D.stores[si][1] + "（" + D.stores[si][0] + "）";
+const promoLabel = pi => D.promos[pi][0] + " " + D.promos[pi][1];
+const orderText = pi => D.promos[pi][2] === null ? "未設定" : String(D.promos[pi][2]);
+const money = n => n.toLocaleString("en-US");
+const spText = v => v === null ? "—" : v + " 元";
+const classOf = (s, si) => !s ? "" : s.t === "d" ? "獨賣款" : s.t === "s" ? "樣衣" : s.t === "x" && D.stores[si][0] === "AS63" ? "瑕疵品" : "出清品";
+const promoName = id => { const p = D.promos.find(x => x[0] === id); return p ? id + " " + p[1] : id; };
+function labelOf(e) {
+  const parts = [];
+  if (e.win) parts.push(e.win.v + "折 / " + D.promos[e.win.pi][0]);
+  if (e.sp) parts.push("特價" + (e.sp.v === null ? "—" : e.sp.v) + " / " + D.promos[e.sp.pi][0]);
+  return parts.join(" + ");
+}
+function splitLabel(l) {
+  if (!l) return ["依門市原價", "不在行促清單"];
+  const zs = [], ps = [];
+  for (const part of l.split(" + ")) { const [z, p] = part.split(" / "); zs.push(fmt(z)); ps.push(promoName(p)); }
+  return [zs.join(" + "), ps.join("；")];
+}
+
+
+function shiftDays(ymd, days) {
+  const [y, m, d] = ymd.split("/").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d + days));
+  const yy = dt.getUTCFullYear();
+  const mm = String(dt.getUTCMonth() + 1).padStart(2, "0");
+  const dd = String(dt.getUTCDate()).padStart(2, "0");
+  return yy + "/" + mm + "/" + dd;
+}
+function changeCutoff() { return shiftDays(D.date, -14); }
+function inChangeWindow(date) { return date >= changeCutoff(); }
+function payParts(label) {
+  if (!label) return { ratios: [100], amounts: [] };
+  const ratios = [], amounts = [];
+  for (const part of label.split(" + ")) {
+    const z = (part.split(" / ")[0] || "").trim();
+    const pct = z.match(/^(\d+(?:\.\d+)?)折$/);
+    const sp = z.match(/^特價(\d+(?:\.\d+)?)$/);
+    if (pct) ratios.push(Number(pct[1]));
+    else if (sp) amounts.push(Number(sp[1]));
+  }
+  if (!ratios.length && !amounts.length) return { ratios: [100], amounts: [] };
+  return { ratios, amounts };
+}
+function payable(label, listPrice) {
+  const p = payParts(label);
+  const amounts = p.amounts.slice();
+  if (listPrice !== null && listPrice > 0) for (const r of p.ratios) amounts.push(listPrice * r / 100);
+  if (amounts.length) return { amount: Math.min.apply(null, amounts), ratio: null };
+  if (p.ratios.length) return { amount: null, ratio: Math.min.apply(null, p.ratios) };
+  return { amount: null, ratio: 100 };
+}
+function isDiscountDrop(oldLabel, newLabel, listPrice) {
+  const o = payable(oldLabel, listPrice);
+  const n = payable(newLabel, listPrice);
+  if (o.amount !== null && n.amount !== null) return n.amount < o.amount - 0.001;
+  if (o.ratio !== null && n.ratio !== null) return n.ratio < o.ratio - 0.001;
+  if (!oldLabel && newLabel) return true;
+  if (oldLabel && !newLabel) return false;
+  return false;
+}
+
+
+// ---------- DOM 小工具 ----------
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  if (attrs) for (const k in attrs) {
+    if (k === "class") el.className = attrs[k];
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), attrs[k]);
+    else if (k === "style") el.setAttribute("style", attrs[k]);
+    else if (k === "value") el.value = attrs[k];
+    else el.setAttribute(k, attrs[k]);
+  }
+  for (const c of kids.flat(Infinity)) if (c !== null && c !== undefined && c !== false) el.append(c.nodeType ? c : document.createTextNode(String(c)));
+  return el;
+}
+const bchip = label => BUCKET_COLOR[label] ? h("span", { class: "chip", style: "--c:" + BUCKET_COLOR[label] }, label) : label;
+const tchip = label => CLASS_COLOR[label] ? h("span", {}, h("span", { class: "dot", style: "--c:" + CLASS_COLOR[label] }), label) : label;
+function isTotRow(r) {
+  const c = r[0];
+  return !!(c && c.tagName === "STRONG" && c.textContent === "小計");
+}
+function table(cols, rows) {
+  return h("div", { class: "tw" }, h("table", {}, h("thead", {}, h("tr", {}, cols.map(c => {
+    if (c && typeof c === "object" && c.sort) {
+      // 排序按鈕：沒排序時顯示淡色 ⇅；目前排序的欄顯示 ▲（小到大）或 ▼（大到小）
+      const on = !!c.dir;
+      return h("th", { class: "srt" + (on ? " on" : ""), title: "依" + c.label + "排序", onclick: c.sort },
+        h("span", { class: "sb" }, c.label, h("span", { class: "si" }, c.dir === "asc" ? "▲" : c.dir === "desc" ? "▼" : "⇅")));
+    }
+    return h("th", {}, c);
+  }))),
+    h("tbody", {}, rows.map(r => {
+      const cls = [r.click ? "clk" : "", isTotRow(r) || r.tot ? "tot" : ""].filter(Boolean).join(" ");
+      return h("tr", { class: cls || undefined, onclick: r.click || undefined }, r.map(c => h("td", {}, c)));
+    }))));
+}
+function select(label, value, options, onChange) {
+  const sel = h("select", { onchange: e => onChange(e.target.value) }, options.map(o => h("option", { value: o.value }, o.label)));
+  sel.value = value;
+  return h("div", { class: "fld" }, h("label", {}, label), sel);
+}
+const sec = (title, cap, ...kids) => h("section", { class: "card" }, title ? h("h2", {}, title) : null, cap ? h("p", { class: "cap" }, cap) : null, kids);
+const note = (lead, text, warn) => h("div", { class: "note" + (warn ? " warn" : "") }, h("strong", {}, lead + "　"), text);
+
+// ---------- 狀態 ----------
+
+// 匯出 Excel（店內有庫存的全部商品折扣清單）
+const crcTable = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+function crc32(buf) {
+  let c = 0xffffffff;
+  for (let i = 0; i < buf.length; i++) c = crcTable[(c ^ buf[i]) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+function u16(n) { return new Uint8Array([n & 255, (n >>> 8) & 255]); }
+function u32(n) { return new Uint8Array([n & 255, (n >>> 8) & 255, (n >>> 16) & 255, (n >>> 24) & 255]); }
+function concatBytes(parts) {
+  const len = parts.reduce((a, p) => a + p.length, 0);
+  const out = new Uint8Array(len);
+  let o = 0;
+  for (const p of parts) { out.set(p, o); o += p.length; }
+  return out;
+}
+function zipStore(files) {
+  const enc = new TextEncoder();
+  const locals = [];
+  const centrals = [];
+  let offset = 0;
+  for (const f of files) {
+    const name = enc.encode(f.name);
+    const crc = crc32(f.data);
+    const local = concatBytes([
+      u32(0x04034b50), u16(20), u16(0), u16(0), u16(0), u16(0),
+      u32(crc), u32(f.data.length), u32(f.data.length), u16(name.length), u16(0),
+      name, f.data,
+    ]);
+    const central = concatBytes([
+      u32(0x02014b50), u16(20), u16(20), u16(0), u16(0), u16(0), u16(0),
+      u32(crc), u32(f.data.length), u32(f.data.length), u16(name.length), u16(0), u16(0), u16(0), u16(0), u32(0),
+      u32(offset), name,
+    ]);
+    locals.push(local);
+    centrals.push(central);
+    offset += local.length;
+  }
+  const centralDir = concatBytes(centrals);
+  const end = concatBytes([
+    u32(0x06054b50), u16(0), u16(0), u16(files.length), u16(files.length),
+    u32(centralDir.length), u32(offset), u16(0),
+  ]);
+  return concatBytes([...locals, centralDir, end]);
+}
+function xmlEsc(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function colLetter(n) {
+  let s = "";
+  while (n > 0) { const r = (n - 1) % 26; s = String.fromCharCode(65 + r) + s; n = Math.floor((n - 1) / 26); }
+  return s;
+}
+function sheetXml(rows) {
+  const out = ['<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>'];
+  rows.forEach((row, ri) => {
+    out.push('<row r="' + (ri + 1) + '">');
+    row.forEach((cell, ci) => {
+      const ref = colLetter(ci + 1) + (ri + 1);
+      if (cell.t === "n") out.push('<c r="' + ref + '"><v>' + cell.v + '</v></c>');
+      else out.push('<c r="' + ref + '" t="inlineStr"><is><t>' + xmlEsc(cell.v) + '</t></is></c>');
+    });
+    out.push('</row>');
+  });
+  out.push('</sheetData></worksheet>');
+  return out.join("");
+}
+function buildXlsx(rows, sheetName) {
+  const enc = new TextEncoder();
+  const contentTypes = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">\n<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>\n<Default Extension="xml" ContentType="application/xml"/>\n<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>\n<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>\n</Types>';
+  const rels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>\n</Relationships>';
+  const wb = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">\n<sheets><sheet name="' + xmlEsc(sheetName) + '" sheetId="1" r:id="rId1"/></sheets>\n</workbook>';
+  const wbRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>\n</Relationships>';
+  return zipStore([
+    { name: "[Content_Types].xml", data: enc.encode(contentTypes) },
+    { name: "_rels/.rels", data: enc.encode(rels) },
+    { name: "xl/workbook.xml", data: enc.encode(wb) },
+    { name: "xl/_rels/workbook.xml.rels", data: enc.encode(wbRels) },
+    { name: "xl/worksheets/sheet1.xml", data: enc.encode(sheetXml(rows)) },
+  ]);
+}
+function downloadXlsx(bytes, filename) {
+  const blob = new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+function exportDiscountRows(scope) {
+  const header = ["門市", "品牌", "大分類", "類型", "商品編號", "商品款號", "折數", "當店庫存"].map(v => ({ v, t: "s" }));
+  const rows = [header];
+  const targets = D.stores.map((s, i) => ({ s, i })).filter(x => scope === "ALL" || x.s[0] === scope);
+  for (const { s, i } of targets) {
+    const part = [];
+    for (const item of sitems) {
+      const qn = item.q[i] || 0;
+      if (qn <= 0) continue;
+      const b = bucketOf(evalAt(byCode.get(item.code), i)) || "原價";
+      part.push({ code: item.code, style: item.style, brand: item.brand, cat: item.cat, cls: classOf(item, i), b, q: qn });
+    }
+    part.sort((x, y) => bucketRank(x.b) - bucketRank(y.b) || (x.code < y.code ? -1 : x.code > y.code ? 1 : 0));
+    for (const r of part) {
+      rows.push([
+        { v: s[1] + "（" + s[0] + "）", t: "s" },
+        { v: r.brand, t: "s" },
+        { v: r.cat, t: "s" },
+        { v: r.cls, t: "s" },
+        { v: r.code, t: "s" },
+        { v: r.style, t: "s" },
+        { v: r.b, t: "s" },
+        { v: r.q, t: "n" },
+      ]);
+    }
+  }
+  return rows;
+}
+function onExportExcel() {
+  const rows = exportDiscountRows(S.exportStore);
+  const found = D.stores.find(s => s[0] === S.exportStore);
+  const label = S.exportStore === "ALL" ? "全部門市" : (found ? found[1] : S.exportStore);
+  const day = (D.inv || "").replace(/\//g, "");
+  downloadXlsx(buildXlsx(rows, "折扣清單"), "OUTLET折扣清單_" + label + "_" + day + ".xlsx");
+}
+function relabelRows(scope) {
+  const header = ["店代號", "品牌", "大分類", "類型", "商品編號", "商品款號", "庫存數量", "折數", "備註"].map(v => ({ v, t: "s" }));
+  const latest = new Map();
+  for (const c of D.changes) {
+    if (!inChangeWindow(c[0])) continue;
+    const code = D.stores[c[1]][0];
+    if (scope !== "ALL" && code !== scope) continue;
+    latest.set(c[1] + "|" + c[2], c);
+  }
+  const out = [];
+  for (const c of latest.values()) {
+    if (!isDiscountDrop(c[3], c[4], listPriceOf(c[2]))) continue;
+    const s = sByCode.get(c[2]);
+    const qn = s ? (s.q[c[1]] || 0) : 0;
+    if (qn <= 0) continue;
+    out.push({
+      store: D.stores[c[1]][0],
+      brand: s ? s.brand : "",
+      cat: s ? s.cat : "",
+      cls: classOf(s, c[1]),
+      code: c[2],
+      style: s ? s.style : "",
+      q: qn,
+      zhe: splitLabel(c[4])[0],
+    });
+  }
+  out.sort((x, y) => x.store.localeCompare(y.store) || (x.code < y.code ? -1 : x.code > y.code ? 1 : 0));
+  const rows = [header];
+  for (const r of out) {
+    rows.push([
+      { v: r.store, t: "s" },
+      { v: r.brand, t: "s" },
+      { v: r.cat, t: "s" },
+      { v: r.cls, t: "s" },
+      { v: r.code, t: "s" },
+      { v: r.style, t: "s" },
+      { v: r.q, t: "n" },
+      { v: r.zhe, t: "s" },
+      { v: "換折扣標", t: "s" },
+    ]);
+  }
+  return rows;
+}
+function onExportRelabel() {
+  const rows = relabelRows(S.exportStore);
+  const found = D.stores.find(s => s[0] === S.exportStore);
+  const label = S.exportStore === "ALL" ? "全部門市" : (found ? found[1] : S.exportStore);
+  const day = (D.date || "").replace(/\//g, "");
+  downloadXlsx(buildXlsx(rows, "請換折扣標"), "請換折扣標_" + label + "_" + day + ".xlsx");
+}
+
+const S = { open: {}, view: "q", store: D.stores[0][0], q: "", chgStore: "ALL", fBucket: "ALL", fClass: "ALL", dBrand: "ALL", dCat: "ALL", dClass: "ALL", dSortKey: "", dSortDir: "asc", exportStore: "ALL" };
+try { const p = new URLSearchParams(location.hash.slice(1)); for (const k of ["view", "store", "q", "fBucket", "fClass"]) if (p.get(k)) S[k] = p.get(k); } catch (e) {}
+const siOf = () => D.stores.findIndex(s => s[0] === S.store);
+const storeOptions = D.stores.map(s => ({ value: s[0], label: s[1] + "（" + s[0] + "）" }));
+
+function findMatches(query, si) {
+  if (!query) return [];
+  if (byCode.has(query) || sByCode.has(query)) return [query];
+  const byStyle = sitems.filter(s => s.style.toUpperCase() === query).map(s => s.code);
+  if (byStyle.length) return byStyle;
+  const res = [];
+  for (const c of allCodes) if (c.startsWith(query) && (evalAt(byCode.get(c), si) || (sByCode.get(c) && sByCode.get(c).q[si] > 0))) res.push(c);
+  if (query.length >= 3) for (const s of sitems) if (s.style.toUpperCase().startsWith(query) && !res.includes(s.code)) res.push(s.code);
+  return res;
+}
+
+function listPriceOf(code) {
+  const it = byCode.get(code);
+  if (it && it.price) return it.price;
+  const lp = lpMap.get(code);
+  return lp == null ? null : lp;
+}
+function historyOf(code, ev, si) {
+  const hs = [];
+  const ch = D.changes.filter(c => c[1] === si && c[2] === code && inChangeWindow(c[0]));
+  const lp = listPriceOf(code);
+  if (!ch.length || ch[0][5] !== 0) {
+    const base = ch.length ? ch[0][3] : ev ? labelOf(ev) : "";
+    const [z, p] = splitLabel(base);
+    hs.push([D.first + "（首次快照）", z, p, ""]);
+  }
+  for (const c of ch) {
+    const [z, p] = splitLabel(c[4]);
+    hs.push([c[0], z, p, isDiscountDrop(c[3], c[4], lp) ? "請換折扣標" : ""]);
+  }
+  return hs;
+}
+
+function card(code, si) {
+  const it = byCode.get(code), s = sByCode.get(code), ev = evalAt(it, si), price = it ? it.price : null, lp = lpMap.get(code);
+  const props = [["商品款號", s ? s.style : "—"], ["類型", s ? tchip(classOf(s, si)) : "本店無庫存，未分類"], ["本店庫存", s ? money(Math.max(0, s.q[si])) : "0"]];
+  if (ev) { props.push(["生效行促", ev.win ? promoLabel(ev.win.pi) : ev.sp ? promoLabel(ev.sp.pi) : ""]); props.push(["行促順序", ev.win ? orderText(ev.win.pi) : "未設定"]); }
+  const el = h("div", { class: "card" }, h("h2", {}, code + (s ? "　" + s.style : "") + "　" + storeLabel(si)));
+  if (ev) {
+    el.append(h("p", {}, ev.win ? "目前 " + zhe(ev.win.v ?? 100) + "，生效行促 " + promoLabel(ev.win.pi) + "（順序 " + orderText(ev.win.pi) + "）。"
+      : "目前為單一價 " + spText(ev.sp ? ev.sp.v : null) + "（" + (ev.sp ? promoLabel(ev.sp.pi) : "") + "）。"));
+    const m = [];
+    m.push(["目前折數", ev.win ? zhe(ev.win.v ?? 100) : "特價", !ev.win && ev.sp && ev.sp.v !== null && lp ? "特價÷原價 " + (Math.round(ev.sp.v / lp * 1000) / 10) + "%" : ""]);
+    m.push(["門市價", price ? money(price) + " 元" : "—", ""]);
+    if (!ev.win && ev.sp && lp) m.push(["商品原價", money(lp) + " 元", "庫存明細表售價"]);
+    m.push(["活動價", ev.win && price ? money(Math.round(price * (ev.win.v ?? 100) / 100)) + " 元" : ev.sp ? spText(ev.sp.v) : "—", ev.win ? "門市價 × 折數" : ""]);
+    el.append(h("div", { class: "metrics" }, m.map(x => h("div", { class: "metric" }, h("div", { class: "l" }, x[0]), h("div", { class: "v" }, x[1]), x[2] ? h("div", { class: "d" }, x[2]) : null))));
+  } else el.append(note("依門市原價", "此商品目前不在本店行促清單，依門市原價。"));
+  el.append(h("dl", { class: "props" }, props.map(p => [h("dt", {}, p[0]), h("dd", {}, p[1])])));
+  if (ev && ev.win && ev.sp) el.append(note("兩種設定同時適用", "本店另有 " + promoLabel(ev.sp.pi) + "，特價 " + spText(ev.sp.v) + "。單一價商品不應再有區間折扣，哪一個生效請以 POS 結帳為準。", true));
+  if (ev && ev.tie) el.append(note("順序相同", "兩檔行促順序相同但折數不同，哪一檔生效請以 POS 結帳為準。", true));
+  if (ev && ev.win && D.promos[ev.win.pi][5]) el.append(h("p", { class: "cap" }, "註：" + D.promos[ev.win.pi][5] + "。"));
+  const others = [];
+  if (ev) {
+    for (const x of ev.others) others.push([promoLabel(x.pi), orderText(x.pi), zhe(x.v ?? 100), "順序較大，未生效"]);
+    for (const x of ev.off) others.push([promoLabel(x.pi), orderText(x.pi), zhe(x.v ?? 100), "不生效（現行沒有此折數）"]);
+  }
+  if (others.length) el.append(h("h3", {}, "本店其他也含此商品的行促"), table(["行促", "順序", "折數", "狀態"], others));
+  if (ev) el.append(h("h3", {}, "折扣異動紀錄"), table(["日期", "折數", "行促", "標示"], historyOf(code, ev, si)));
+  return el;
+}
+
+// ---------- 畫面 ----------
+function viewQuery(root) {
+  const res = h("div", {});
+  const input = h("input", { type: "text", value: S.q, placeholder: "例如 2540129013 或 EB19520Q", oninput: e => { S.q = e.target.value; drawResult(); } });
+  input.addEventListener("keydown", e => { if (e.key === "Enter") { const m = findMatches(S.q.replace(/\s/g, "").toUpperCase(), siOf()); if (m.length) { S.q = m[0]; input.value = m[0]; drawResult(); } } });
+  root.append(sec("查詢", null,
+    h("div", { class: "row", style: "margin:0" }, select("門市", S.store, storeOptions, v => { S.store = v; drawResult(); }),
+      h("div", { class: "fld" }, h("label", {}, "商品編號或商品款號（可輸入前幾碼）"), input))), res);
+  function drawResult() {
+    res.replaceChildren();
+    const si = siOf(), query = S.q.replace(/\s/g, "").toUpperCase(), matches = findMatches(query, si);
+    if (query && !matches.length) res.append(note("查無此商品", "查無「" + query + "」。本工具收錄四店 " + D.inv + " 有庫存紀錄的商品；若是之後才調入的商品，請以 POS 為準。"));
+    if (matches.length > 3) {
+      res.append(h("p", {}, "符合「" + query + "」的商品有 " + matches.length + " 款" + (matches.length > 40 ? "，先列前 40 款，可再多打幾碼" : "") + "，點選查看："),
+        h("div", { class: "btns" }, matches.slice(0, 40).map(c => { const s = sByCode.get(c); return h("button", { class: "btn", onclick: () => { S.q = c; input.value = c; drawResult(); } }, c + (s ? " " + s.style : "") + "　" + (bucketOf(evalAt(byCode.get(c), si)) || "原價")); })));
+    }
+    if (matches.length > 1 && matches.length <= 3) res.append(h("p", {}, "款號「" + query + "」對到 " + matches.length + " 個商品編號，全部列在下面。"));
+    if (matches.length >= 1 && matches.length <= 3) for (const c of matches) res.append(card(c, si));
+    drawTail();
+  }
+  const tail = h("div", {}); res.after(tail);
+  function drawTail() {
+    tail.replaceChildren();
+    if (D.t2.length) {
+      tail.append(sec("在折扣清單中各店的款數及庫存量", "佔比是該折扣佔當店全部折扣商品的比例（有庫存款數、庫存量分別計算）。庫存為 " + D.inv + " 庫存，負庫存當 0",
+        table(["門市", "折扣", "有庫存款數", "有庫存款數佔比", "庫存量", "庫存量佔比"], D.t2.flatMap((rows, i) => {
+          const totN = rows.reduce((a, r) => a + r[2], 0);
+          const totQ = rows.reduce((a, r) => a + r[3], 0);
+          return [
+            ...rows.map((r, j) => [j === 0 ? storeLabel(i) : "", bchip(r[0]), money(r[2]), pct1(r[2], totN), money(r[3]), pct1(r[3], totQ)]),
+            [sub("小計"), "", money(totN), "100.0%", money(totQ), "100.0%"],
+          ];
+        }))));
+    }
+    if (D.changes.length) {
+      const chg = D.changes.filter(c => inChangeWindow(c[0]) && (S.chgStore === "ALL" || D.stores[c[1]][0] === S.chgStore)).slice().reverse();
+      const t = h("div", {});
+      t.append(table(["日期", "門市", "商品編號", "原本", "現在", "異動", "標示"], chg.map(c => [c[0], D.stores[c[1]][1], c[2], bchip(splitLabel(c[3])[0]), bchip(splitLabel(c[4])[0]), TYPES[c[5]], isDiscountDrop(c[3], c[4], listPriceOf(c[2])) ? "請換折扣標" : ""])));
+      tail.append(sec("最近異動", "保留至少前兩週的折扣異動（" + changeCutoff() + " 起），新的在上面。降折扣的列標示「請換折扣標」。" + (D.truncated ? "異動太多，只內嵌最近一部分。" : ""),
+        select("門市", S.chgStore, [{ value: "ALL", label: "全部門市" }, ...storeOptions], v => { S.chgStore = v; drawTail(); }), t));
+    }
+    tail.append(notes());
+  }
+  drawResult();
+}
+
+function viewInv(root) {
+  const si = siOf();
+  const rows = [];
+  for (const s of sitems) {
+    const qn = s.q[si]; if (qn <= 0) continue;
+    const b = bucketOf(evalAt(byCode.get(s.code), si)); if (!b) continue;
+    rows.push({ s, b, c: classOf(s, si), q: qn });
+  }
+  rows.sort((x, y) => bucketRank(x.b) - bucketRank(y.b) || y.q - x.q || (x.s.code < y.s.code ? -1 : 1));
+  const buckets = [...new Set(rows.map(r => r.b))].sort((x, y) => bucketRank(x) - bucketRank(y));
+  if (S.fBucket !== "ALL" && !buckets.includes(S.fBucket)) S.fBucket = "ALL";
+  const filtered = rows.filter(r => (S.fBucket === "ALL" || r.b === S.fBucket) && (S.fClass === "ALL" || r.c === S.fClass));
+  const sumBy = (rs, key, keys) => keys.map(k => { const x = rs.filter(r => r[key] === k); return [k, x.length, x.reduce((a, r) => a + r.q, 0)]; })
+    .filter(r => r[1] > 0).map(r => [key === "b" ? bchip(r[0]) : tchip(r[0]), money(r[1]), money(r[2])]);
+  const bucketTable = rs => { const o = sumBy(rs, "b", buckets); if (o.length) o.push([sub("小計"), money(rs.length), money(rs.reduce((a, r) => a + r.q, 0))]); return o; };
+  // 依類型 × 季別：類型列可點擊展開／收合季別子列（預設收合）；類型列的比例＝佔全部，季別列的比例＝佔該類型
+  const typeTable = rs => {
+    const totN = rs.length, totQ = rs.reduce((a, r) => a + r.q, 0), o = [];
+    for (const k of CLASSES) {
+      const x = rs.filter(r => r.c === k); if (!x.length) continue;
+      const qn = x.reduce((a, r) => a + r.q, 0), open = !!S.open[k];
+      const toggle = () => { S.open[k] = !open; drawType(); };
+      const row = [h("button", { class: "tg", type: "button", "aria-expanded": String(open), onclick: e => { e.stopPropagation(); toggle(); } }, h("span", { class: "car" }, open ? "▼" : "▶"), tchip(k)),
+        money(x.length), "佔全部 " + pct1(x.length, totN), money(qn), "佔全部 " + pct1(qn, totQ)];
+      row.click = toggle; o.push(row);
+      if (!open) continue;
+      for (const sn of SEASONS) {
+        const ss = x.filter(r => seasonOf(r.s.code) === sn);
+        if (sn === "不分季" && !ss.length) continue;
+        const sq = ss.reduce((a, r) => a + r.q, 0);
+        o.push([h("span", { class: "subrow" }, sn), money(ss.length), pct1(ss.length, x.length), money(sq), pct1(sq, qn)]);
+      }
+    }
+    if (o.length) o.push([sub("小計"), money(totN), "100.0%", money(totQ), "100.0%"]);
+    return o;
+  };
+  const typeBox = h("div", {});
+  const typeRows = rows.filter(r => S.fBucket === "ALL" || r.b === S.fBucket);
+  const present = CLASSES.filter(k => typeRows.some(r => r.c === k));
+  function drawType() {
+    const all = present.every(k => S.open[k]);
+    typeBox.replaceChildren(h("button", { class: "btn", type: "button", onclick: () => { for (const k of present) S.open[k] = !all; drawType(); } }, all ? "全部收合" : "全部展開"),
+      table(["類型／季別", "品項", "品項比例", "庫存", "庫存比例"], typeTable(typeRows)));
+  }
+  drawType();
+  root.append(sec("篩選", null, h("div", { class: "row", style: "margin:0" },
+    select("門市", S.store, storeOptions, v => { S.store = v; render(); }),
+    select("折扣區間", S.fBucket, [{ value: "ALL", label: "全部折扣" }, ...buckets.map(b => ({ value: b, label: b }))], v => { S.fBucket = v; render(); }),
+    select("類型", S.fClass, [{ value: "ALL", label: "全部類型" }, ...CLASSES.map(c => ({ value: c, label: c }))], v => { S.fClass = v; render(); }))));
+  root.append(sec("匯出 Excel", "匯出店內有庫存的全部商品折扣清單（" + D.inv + " 庫存大於 0）。可選一家門市，或一次匯出全部門市。沒有生效折扣的商品，折數寫「原價」。不受上面篩選影響。「匯出請換折扣標明細」只列出最近兩週內最後一筆異動是降折扣、且當店庫存大於 0 的商品。",
+    h("div", { class: "row", style: "margin:0;align-items:flex-end" },
+      select("門市", S.exportStore, [{ value: "ALL", label: "全部門市" }, ...storeOptions], v => { S.exportStore = v; }),
+      h("button", { class: "btn", type: "button", onclick: onExportExcel }, "匯出 Excel"),
+      h("button", { class: "btn", type: "button", onclick: onExportRelabel }, "匯出請換折扣標明細"))));
+  root.append(h("div", { class: "grid2" },
+    sec("依折扣區間", null, table(["折扣", "品項", "庫存"], bucketTable(rows.filter(r => S.fClass === "ALL" || r.c === S.fClass)))),
+    (() => { const c = sec("依類型", "點類型列可展開、收合春夏款、秋冬款、不分季。季別依商品編號第三碼：1、2 春夏款，3、4 秋冬款，0 不分季。類型列的比例是佔全部，季別列的比例是佔該類型。", typeBox); c.classList.add("wide"); return c; })()));
+  const brandOpts = [...new Set(filtered.map(r => r.s.brand))].sort((a, b) => a.localeCompare(b, "zh-Hant"));
+  const catOpts = [...new Set(filtered.map(r => r.s.cat))].sort((a, b) => a.localeCompare(b, "zh-Hant"));
+  const classOpts = CLASSES.filter(c => filtered.some(r => r.c === c));
+  const detail = filtered.filter(r =>
+    (S.dBrand === "ALL" || r.s.brand === S.dBrand) && (S.dCat === "ALL" || r.s.cat === S.dCat) && (S.dClass === "ALL" || r.c === S.dClass));
+  // 排序：商品編號與當店庫存用數字；折數依折扣區間順序；其餘用文字。先排篩選後的全部資料（HTML 全部列出）
+  const cmpRows = (key, x, y) => {
+    if (key === "code") return Number(x.s.code) - Number(y.s.code);
+    if (key === "q") return x.q - y.q;
+    if (key === "bucket") return bucketRank(x.b) - bucketRank(y.b) || x.b.localeCompare(y.b, "zh-Hant");
+    const va = key === "brand" ? x.s.brand : key === "cat" ? x.s.cat : key === "style" ? x.s.style : x.c;
+    const vb = key === "brand" ? y.s.brand : key === "cat" ? y.s.cat : key === "style" ? y.s.style : y.c;
+    return va.localeCompare(vb, "zh-Hant");
+  };
+  const detailSorted = S.dSortKey
+    ? [...detail].sort((x, y) => (S.dSortDir === "asc" ? 1 : -1) * cmpRows(S.dSortKey, x, y))
+    : detail;
+  const toggleDSort = key => { S.dSortKey === key ? (S.dSortDir = S.dSortDir === "asc" ? "desc" : "asc") : (S.dSortKey = key, S.dSortDir = "asc"); render(); };
+  const srt = (label, key) => ({ label, sort: () => toggleDSort(key), dir: S.dSortKey === key ? S.dSortDir : "" });
+  root.append(sec(storeLabel(si) + " 庫存商品明細", D.inv + " 庫存大於 0 且在本店折扣清單的商品，共 " + money(detailSorted.length) + " 款（全部列出）。點表頭的 ⇅ 可排序",
+    h("div", { class: "row", style: "margin:0 0 8px" },
+      select("品牌", S.dBrand, [{ value: "ALL", label: "全部品牌" }, ...brandOpts.map(v => ({ value: v, label: v }))], v => { S.dBrand = v; render(); }),
+      select("大分類", S.dCat, [{ value: "ALL", label: "全部大分類" }, ...catOpts.map(v => ({ value: v, label: v }))], v => { S.dCat = v; render(); }),
+      select("類型", S.dClass, [{ value: "ALL", label: "全部類型" }, ...classOpts.map(v => ({ value: v, label: v }))], v => { S.dClass = v; render(); })),
+    table([srt("品牌", "brand"), srt("大分類", "cat"), srt("類型", "class"), srt("商品編號", "code"), srt("商品款號", "style"), srt("折數", "bucket"), srt("當店庫存", "q")],
+      detailSorted.map(r => [r.s.brand, r.s.cat, tchip(r.c), r.s.code, r.s.style, bchip(r.b), money(r.q)]))));
+  root.append(notes());
+}
+
+function notes() {
+  return h("details", { class: "card" }, h("summary", {}, "資料說明"), h("ul", {}, [
+    "行促資料 " + D.date + "，庫存 " + D.inv + "。折扣異動從 " + D.first + " 第一份快照開始記錄，之前的異動無法回溯。",
+    "同一款在本店有好幾檔行促時，行促順序數字小的優先。折數以「3折、49折、65折」顯示；官網同步快閃（例如 5折、39折）會照實際折數顯示。",
+    "活動價 = 門市價 × 折數，四捨五入到元。單一價商品是從商品原價（庫存明細表的售價）折到單一價價格。",
+    "單一價依 P0000288「OUTLET_單一價(199/299)」商品價格設定的「匯出商品價格」判斷，特價品＝Y 時，「價格」就是該商品的單一價。",
+    "類型：獨賣款（在 P0000685 且款號 T 結尾的衣類）＞ 樣衣（款號含春夏或秋冬）＞ 瑕疵品（調撥類別瑕疵、調入 AS63，只有桃園華泰）＞ 出清品。類型是商品屬性，不隨折數改變。",
+    "瑕疵品依 ERP 調撥出庫明細，" + D.defcover + "。",
+    "庫存負數當 0（四店分別有 " + D.neg.join("、") + " 個商品為負庫存）。查詢收錄四店 " + D.inv + " 有庫存紀錄的商品（商品編號與款號都可查）。",
+    D.spconf.length ? "單一價商品又有區間折扣：" + D.spconf.map(r => D.stores[r[0]][1] + " " + r[1]).join("、") + "。" : "檢查：沒有單一價（P0000288）商品在同一店又有區間折扣。",
+    ...D.promos.filter(p => p[5]).map(p => p[0] + " " + p[1] + "：" + p[5] + "。"),
+    ...(D.missing.length ? ["這次缺少 " + D.missing.join("、") + " 的匯出檔，視為已移除。"] : []),
+    "只含上列 POS 行促；其他全館或會員活動未納入，結帳以 POS 為準。",
+  ].map(t => h("li", {}, t))));
+}
+
+function render() {
+  const app = document.getElementById("app");
+  document.getElementById("hd").replaceChildren(
+    h("div", { class: "left" },
+      h("h1", {}, "OUTLET 商品折扣查詢"),
+      h("p", { class: "summary" }, "選門市、輸入商品編號或款號，查現在幾折、活動價與折扣異動；另可看各店現有庫存的折扣分佈。行促資料 " + D.date + "，庫存 " + D.inv + "。")),
+    h("div", { class: "updated" }, "最新更新：" + (D.updated || "")));
+  app.replaceChildren();
+  app.append(h("div", { class: "tabs" }, [["q", "商品查詢"], ["inv", "庫存折扣分佈"]].map(([v, l]) => h("button", { class: "tab" + (S.view === v ? " on" : ""), onclick: () => { S.view = v; render(); } }, l))));
+  const root = h("div", {}); app.append(root);
+  if (S.view === "q") viewQuery(root); else viewInv(root);
+}
+render();
+</script>
+</body>
+</html>
